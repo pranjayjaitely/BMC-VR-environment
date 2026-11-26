@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMC Housing Safety — Virtual Civic Environment</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --blue:#2f5d8a; --ink:#1f262d; --paper:#f4f2ed; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#cfe0ee; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); }
+  canvas { display:block; touch-action:none; }
+  button { font:inherit; cursor:pointer; }
+  #overlay { position:fixed; inset:0; z-index:10; display:flex; overflow:auto; padding:16px 16px 96px; background:rgba(24,34,46,.55); }
+  .card { margin:auto; width:min(720px,100%); background:var(--paper); border-radius:14px; padding:24px 28px; border-top:6px solid var(--blue); }
+  h1 { margin:0 0 4px; font-size:1.45rem; line-height:1.25; }
+  .sub { margin:0 0 16px; color:#59636d; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  .btn { border:0; border-radius:8px; padding:11px 20px; background:var(--blue); color:#fff; font-weight:600; }
+  .btn.alt { background:#dfe3e6; color:var(--ink); }
+  .btn:disabled { opacity:.5; cursor:wait; }
+  .guides { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; margin-top:18px; font-size:.9rem; }
+  .guides h2 { font-size:.95rem; margin:0 0 6px; color:var(--blue); }
+  .guides ul { margin:0; padding-left:18px; line-height:1.55; }
+  #status { margin:14px 0 0; font-size:.88rem; color:#59636d; }
+  #vr-slot { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:20; }
+  /* Override the inline styles that three.js VRButton applies */
+  #vr-slot > * { position:static !important; width:auto !important; min-width:220px; padding:15px 30px !important; border-radius:10px !important; border:2px solid #fff !important; background:#16324d !important; color:#fff !important; font:700 16px system-ui,sans-serif !important; opacity:1 !important; display:block; text-align:center; text-decoration:none; }
+  body.playing #vr-slot > * { min-width:0; padding:8px 16px !important; font-size:13px !important; }
+  body.playing #vr-slot { left:auto; right:14px; bottom:14px; transform:none; }
+  .hud { position:fixed; z-index:5; display:none; }
+  body.playing .hud { display:block; }
+  #dot { left:50%; top:50%; width:7px; height:7px; margin:-3.5px; border-radius:50%; background:#fff; box-shadow:0 0 0 1.5px rgba(0,0,0,.55); pointer-events:none; transition:transform .12s; }
+  #dot.hot { transform:scale(2.2); background:#ffd166; }
+  #label { left:50%; top:calc(50% + 22px); transform:translateX(-50%); padding:4px 10px; border-radius:6px; background:rgba(20,28,36,.8); color:#fff; font-size:13px; white-space:nowrap; pointer-events:none; }
+  #label:empty, #toast:empty { visibility:hidden; }
+  #toast { left:50%; bottom:20px; transform:translateX(-50%); max-width:min(520px,70vw); padding:8px 14px; border-radius:8px; background:rgba(20,28,36,.85); color:#fff; font-size:14px; text-align:center; pointer-events:none; }
+  #corner { top:12px; right:12px; }
+  #corner button { border:0; border-radius:7px; padding:7px 12px; background:rgba(255,255,255,.85); font-size:13px; }
+</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<style id="kiosk-ui-scoped-css">
+
+#kiosk-ui-root{--b:#1769aa;--ink:#1b2c3d;--muted:#617487;--bg:#f3f6f9;--card:#fff;--line:#dce4ec;--soft:#eaf2fa;--red:#bd3038;--redbg:#fff0f0;--shadow:0 9px 26px #163c5b12}#kiosk-ui-root *{box-sizing:border-box}#kiosk-ui-root{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans","Noto Sans Devanagari",sans-serif}#kiosk-ui-root button,#kiosk-ui-root input,#kiosk-ui-root textarea,#kiosk-ui-root select{font:inherit}#kiosk-ui-root button{cursor:pointer}#kiosk-ui-root .top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px max(16px,calc((100vw - 1160px)/2));display:flex;justify-content:space-between;align-items:center}#kiosk-ui-root .brand{font-weight:700;color:var(--b);font-size:13px}#kiosk-ui-root .brand i{display:inline-grid;place-items:center;background:var(--b);color:white;border-radius:10px;width:34px;height:34px;font-style:normal;margin-right:8px}#kiosk-ui-root .top button,#kiosk-ui-root .top select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}#kiosk-ui-root main{max-width:1160px;margin:auto;padding:24px 18px 55px}#kiosk-ui-root .screen{display:none}#kiosk-ui-root .screen.active{display:block}#kiosk-ui-root .card{background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);padding:18px}#kiosk-ui-root .btn{border:0;border-radius:9px;padding:11px 15px;font-size:13px;font-weight:700}#kiosk-ui-root .primary{background:var(--b);color:#fff}#kiosk-ui-root .secondary{background:var(--soft);color:var(--b);border:1px solid #d1e1ef}#kiosk-ui-root .outline{background:var(--card);border:1px solid var(--line);color:var(--ink)}#kiosk-ui-root .danger{background:var(--red);color:white}#kiosk-ui-root .dangerline{background:#fff;color:var(--red);border:1px solid #e4b4b8}#kiosk-ui-root .hero{background:linear-gradient(115deg,#104e80,#1769aa 70%,#3188d1);color:white;padding:32px;border-radius:19px}#kiosk-ui-root .hero h1{font-size:clamp(27px,4vw,39px);margin:10px 0;max-width:700px}#kiosk-ui-root .hero p{max-width:680px;line-height:1.6;color:#e5f2fc;font-size:14px}#kiosk-ui-root .section{margin-top:27px}#kiosk-ui-root .head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:13px}#kiosk-ui-root .head h2{font-size:21px;margin:0}#kiosk-ui-root .head p{font-size:13px;color:var(--muted);margin:5px 0 0}#kiosk-ui-root .classes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}#kiosk-ui-root .class{border-left:4px solid var(--tone);min-height:155px}#kiosk-ui-root .class strong{font-size:22px;color:var(--tone)}#kiosk-ui-root .class h3{font-size:13px;margin:12px 0 6px}#kiosk-ui-root .class p{font-size:12px;line-height:1.5;color:var(--muted);margin:0}#kiosk-ui-root .notice{background:#fff8e8;border:1px solid #ead9b4;color:#72551d;padding:13px;border-radius:11px;font-size:12px;line-height:1.55;margin-top:13px}#kiosk-ui-root .searchline{display:flex;gap:8px}#kiosk-ui-root .searchline input,#kiosk-ui-root .field input,#kiosk-ui-root .field textarea,#kiosk-ui-root .trackline input{flex:1;min-width:0;padding:13px;border:1px solid #cbd7e2;border-radius:9px;background:var(--card);color:var(--ink)}#kiosk-ui-root .mic{border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--b);width:48px;font-size:18px}#kiosk-ui-root .hint{font-size:11px;color:var(--muted);margin-top:8px}#kiosk-ui-root .voice{display:none;background:var(--soft);color:var(--b);border-radius:8px;padding:10px;margin-top:9px;font-size:12px}#kiosk-ui-root .voice.show{display:block}#kiosk-ui-root .filters{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}#kiosk-ui-root .pill{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:8px 12px;font-size:11px;color:var(--muted)}#kiosk-ui-root .pill.active{background:var(--soft);border-color:#aac9e1;color:var(--b);font-weight:700}#kiosk-ui-root .maprow{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}#kiosk-ui-root .map{width:100%;height:290px;border:0;border-radius:10px}#kiosk-ui-root .smalltxt{font-size:12px;line-height:1.6;color:var(--muted)}#kiosk-ui-root .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#kiosk-ui-root .building h3{font-size:14px;margin:0 0 6px}#kiosk-ui-root .building p{font-size:11px;line-height:1.5;color:var(--muted);margin:0 0 12px}#kiosk-ui-root .badge{font-size:10px;background:#fde8e9;color:#a42a31;padding:5px 8px;border-radius:20px;font-weight:700}#kiosk-ui-root .buildingfoot{display:flex;justify-content:space-between;align-items:center;gap:8px}#kiosk-ui-root .empty{grid-column:1/-1;text-align:center;padding:22px;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}#kiosk-ui-root .error{background:var(--redbg);border:1px solid #e4aeb3;border-radius:13px;padding:17px;margin-top:13px}#kiosk-ui-root .error h3{color:#a51f2a;margin:0 0 5px}#kiosk-ui-root .error p{font-size:12px;line-height:1.55;color:#81444a}#kiosk-ui-root .erroractions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:13px}#kiosk-ui-root .overviewgrid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px;margin-top:14px}#kiosk-ui-root .inner{border:1px solid var(--line);border-radius:11px;padding:15px}#kiosk-ui-root .inner h3{font-size:14px;margin:0 0 8px}#kiosk-ui-root .inner p{font-size:12px;line-height:1.6;color:var(--muted)}#kiosk-ui-root .actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}#kiosk-ui-root .field{display:flex;flex-direction:column;gap:5px}#kiosk-ui-root .field label{font-size:11px;color:var(--muted);font-weight:700}#kiosk-ui-root .field textarea{min-height:75px}#kiosk-ui-root .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}#kiosk-ui-root .full{grid-column:1/-1}#kiosk-ui-root .trackline{display:flex;gap:8px}#kiosk-ui-root .success{background:#eaf7f0;border:1px solid #b5dfc9;color:#185b42;padding:15px;border-radius:10px}#kiosk-ui-root .timeline{border-left:2px solid var(--line);padding-left:15px;margin:15px 0}#kiosk-ui-root .event{margin:0 0 13px;font-size:12px}#kiosk-ui-root .event small{display:block;color:var(--muted);margin-top:3px}#kiosk-ui-root .helpgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#kiosk-ui-root .helpgrid p{font-size:12px;color:var(--muted);line-height:1.5}#kiosk-ui-root .langwrap{min-height:75vh;display:grid;place-items:center}#kiosk-ui-root .langbox{max-width:460px;width:100%;text-align:center;padding:30px}#kiosk-ui-root .langs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0}#kiosk-ui-root .langs button{padding:13px;border:1px solid var(--line);border-radius:9px;background:var(--card)}#kiosk-ui-root .langs .sel{border:2px solid var(--b);background:var(--soft);color:var(--b);font-weight:700}#kiosk-ui-root .keyboard{display:none;position:fixed;bottom:0;left:0;right:0;z-index:9;background:#e7edf3;padding:10px}#kiosk-ui-root .keyboard.show{display:block}#kiosk-ui-root .keys{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-width:750px;margin:auto}#kiosk-ui-root .keys button{padding:10px 2px;border:1px solid #c8d4df;border-radius:6px;background:white}#kiosk-ui-root .footer{border-top:1px solid var(--line);background:var(--card);padding:18px;text-align:center;color:var(--muted);font-size:11px}#kiosk-ui-root.night{--ink:#e5edf5;--muted:#aab9c8;--bg:#142130;--card:#1b2b3b;--line:#35485a;--soft:#253c52}#kiosk-ui-root.night .notice{background:#3a301c;color:#f0d99d}#kiosk-ui-root.night .error{background:#3d2429}#kiosk-ui-root.night .searchline input,#kiosk-ui-root.night .field input,#kiosk-ui-root.night .field textarea,#kiosk-ui-root.night .trackline input{background:#142130;color:#e5edf5;border-color:#405366}@media(max-width:800px){#kiosk-ui-root .classes{grid-template-columns:repeat(2,1fr)}#kiosk-ui-root .grid{grid-template-columns:repeat(2,1fr)}#kiosk-ui-root .overviewgrid,#kiosk-ui-root .maprow{grid-template-columns:1fr}#kiosk-ui-root .erroractions{grid-template-columns:repeat(2,1fr)}}@media(max-width:540px){#kiosk-ui-root main{padding:15px 12px 45px}#kiosk-ui-root .top{padding:10px 12px}#kiosk-ui-root .classes{gap:8px}#kiosk-ui-root .class{padding:13px;min-height:170px}#kiosk-ui-root .grid{grid-template-columns:1fr}#kiosk-ui-root .searchline{flex-wrap:wrap}#kiosk-ui-root .searchline input{flex:1 1 calc(100% - 58px)}#kiosk-ui-root .searchline .primary{width:100%}#kiosk-ui-root .formgrid{grid-template-columns:1fr}#kiosk-ui-root .full{grid-column:auto}#kiosk-ui-root .langs{grid-template-columns:1fr}#kiosk-ui-root .helpgrid{grid-template-columns:1fr}#kiosk-ui-root .head{align-items:flex-start;flex-direction:column}#kiosk-ui-root .keys{grid-template-columns:repeat(7,1fr)}}
+
+/* Multi-screen kiosk navigation */
+#kiosk-ui-root .top{position:sticky}#kiosk-ui-root .top .topactions{display:flex;align-items:center;gap:8px}#kiosk-ui-root .top .brand{display:flex;align-items:center;gap:8px}#kiosk-ui-root .top .brand i{flex:0 0 34px}#kiosk-ui-root .top .speaker{font-size:18px;min-width:42px}#kiosk-ui-root .top #toplang{display:none}
+#kiosk-ui-root .screen{min-height:calc(100vh - 118px)}#kiosk-ui-root main{padding-top:22px;padding-bottom:24px}#kiosk-ui-root .page-nav{display:flex;justify-content:space-between;align-items:center;margin-top:20px}#kiosk-ui-root .page-nav .btn{min-width:130px}#kiosk-ui-root .backtop{margin-right:12px}#kiosk-ui-root .screen-title{display:flex;align-items:center;gap:10px}#kiosk-ui-root .langwrap{min-height:calc(100vh - 170px);display:block}#kiosk-ui-root .langlayout{display:grid;grid-template-columns:1.05fr .95fr;min-height:590px;overflow:hidden;padding:0}#kiosk-ui-root .langphoto{width:100%;height:100%;min-height:590px;object-fit:cover}#kiosk-ui-root .langpanel{padding:44px 38px;display:flex;flex-direction:column;justify-content:center}#kiosk-ui-root .langpanel h1{font-size:30px;margin:8px 0}#kiosk-ui-root .langpanel .langs{grid-template-columns:1fr}#kiosk-ui-root .langpanel .langs button{padding:16px;text-align:left;font-size:16px}#kiosk-ui-root .langtag{color:var(--b);font-size:12px;font-weight:700;letter-spacing:1.5px}#kiosk-ui-root .page-intro{margin:0 0 20px}#kiosk-ui-root .page-intro h1{font-size:28px;margin:0 0 7px}#kiosk-ui-root .page-intro p{color:var(--muted);font-size:13px;margin:0}#kiosk-ui-root .search-suggestions{display:none;border:1px solid var(--line);border-radius:10px;margin-top:8px;background:var(--card);overflow:hidden}#kiosk-ui-root .search-suggestions.show{display:block}#kiosk-ui-root .suggestion{display:flex;width:100%;padding:11px 13px;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);justify-content:space-between;gap:12px}#kiosk-ui-root .suggestion:last-child{border-bottom:0}#kiosk-ui-root .suggestion small{color:var(--muted)}#kiosk-ui-root .buildingphoto{width:100%;height:230px;object-fit:cover;border-radius:10px}#kiosk-ui-root .overviewgrid{grid-template-columns:1.2fr .8fr}#kiosk-ui-root .map-preview{height:190px}#kiosk-ui-root .map-preview-wrap{position:relative}#kiosk-ui-root .map-overlay{position:absolute;right:12px;bottom:12px;border:0;border-radius:9px;background:var(--b);color:#fff;padding:10px 14px;font-weight:700;box-shadow:0 4px 14px #1236}#kiosk-ui-root .search-page-bottom{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}#kiosk-ui-root .kb-note{font-size:11px;text-align:center;color:#536579;margin:0 0 7px}#kiosk-ui-root .screen .section{margin-top:0}#kiosk-ui-root .screen .hero{margin-bottom:18px}#kiosk-ui-root .awareness-note{margin-top:14px}#kiosk-ui-root.night .langpanel{background:var(--card)}
+@media(max-width:760px){#kiosk-ui-root .langlayout{grid-template-columns:1fr}#kiosk-ui-root .langphoto{height:220px;min-height:220px}#kiosk-ui-root .langpanel{padding:24px}#kiosk-ui-root .langpanel .langs{grid-template-columns:1fr}#kiosk-ui-root .page-nav .btn{min-width:100px}#kiosk-ui-root .overviewgrid{grid-template-columns:1fr}}
+
+/* Landscape kiosk layout */
+#kiosk-ui-root,#kiosk-ui-root{min-height:100%;}#kiosk-ui-root{overflow-x:hidden}#kiosk-ui-root .top{padding:10px 2.2vw}#kiosk-ui-root .brand{font-size:15px}#kiosk-ui-root main{width:100%;max-width:none;margin:0;padding:18px 2.2vw 22px}#kiosk-ui-root .screen{min-height:calc(100vh - 118px)}#kiosk-ui-root .screen.active{animation:screenIn .18s ease-out}@keyframes screenIn{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:none}}
+#kiosk-ui-root #overview .card{padding:18px 22px}#kiosk-ui-root .overview-top{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,.85fr);gap:22px;align-items:start}#kiosk-ui-root .overview-photo{width:100%;height:clamp(250px,37vh,390px);object-fit:cover;border-radius:13px;border:1px solid var(--line)}#kiosk-ui-root .overview-main h2{font-size:clamp(24px,2.1vw,34px);margin:0 0 5px}#kiosk-ui-root .overview-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}#kiosk-ui-root .metric{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px}#kiosk-ui-root .metric small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}#kiosk-ui-root .metric strong{font-size:17px}#kiosk-ui-root .overview-details{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;margin-top:12px}#kiosk-ui-root .detail-panel{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:14px}#kiosk-ui-root .detail-panel h3{margin:0 0 9px;font-size:14px}#kiosk-ui-root .detail-panel p{font-size:12px;line-height:1.5;margin:5px 0;color:var(--muted)}#kiosk-ui-root .detail-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#kiosk-ui-root .detail-item{padding:9px;border-radius:8px;background:var(--bg);font-size:12px}#kiosk-ui-root .detail-item b{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-bottom:4px}#kiosk-ui-root .share-modal{display:none;position:fixed;inset:0;z-index:30;background:#0b1c2b99;place-items:center;padding:20px}#kiosk-ui-root .share-modal.show{display:grid}#kiosk-ui-root .share-dialog{width:min(460px,100%);background:var(--card);color:var(--ink);padding:24px;border-radius:16px;box-shadow:0 20px 70px #0004}#kiosk-ui-root .share-dialog h2{margin:0 0 7px}#kiosk-ui-root .share-dialog input{width:100%;padding:13px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);margin:10px 0}#kiosk-ui-root .share-status{font-size:12px;line-height:1.5;color:var(--muted);margin:7px 0 12px}#kiosk-ui-root .share-confirm{display:none;margin-top:12px}#kiosk-ui-root .share-confirm.show{display:block}#kiosk-ui-root .share-success{background:#eaf7f0;border:1px solid #b5dfc9;color:#185b42;padding:12px;border-radius:9px;font-size:13px}#kiosk-ui-root .share-demo{font-size:11px;color:var(--muted);margin-top:8px}
+@media(min-width:1100px){#kiosk-ui-root .langlayout{min-height:calc(100vh - 180px)}#kiosk-ui-root .langphoto{min-height:calc(100vh - 180px)}#kiosk-ui-root .langpanel{padding:3vw}#kiosk-ui-root .classes .class{min-height:190px}}
+@media(max-width:900px){#kiosk-ui-root .overview-top{grid-template-columns:1fr}#kiosk-ui-root .overview-photo{height:260px}#kiosk-ui-root .overview-meta{grid-template-columns:repeat(2,1fr)}#kiosk-ui-root .overview-details{grid-template-columns:1fr}}
+@media print{#kiosk-ui-root .top,#kiosk-ui-root .actions,#kiosk-ui-root .page-nav,#kiosk-ui-root .footer{display:none!important}#kiosk-ui-root main{padding:0}#kiosk-ui-root .screen{display:none!important}#kiosk-ui-root #overview{display:block!important}}
+
+/* Fixed 16:9 viewport for the physical kiosk touchscreen. */
+#kiosk-ui-root {
+  position: fixed !important; left: -12000px !important; top: 0 !important;
+  width: 1024px !important; height: 576px !important; min-width: 1024px !important;
+  min-height: 576px !important; max-width: none !important; max-height: 576px !important;
+  display: block !important; overflow: hidden !important; z-index: -1 !important;
+  box-sizing: border-box !important; background: #f3f6f9; color: #1b2c3d;
+}
+#kiosk-ui-root * { box-sizing: border-box; }
+#kiosk-ui-root .top {
+  position: absolute !important; inset: 0 0 auto 0 !important; height: 58px !important;
+  padding: 8px 22px !important; z-index: 5 !important;
+}
+#kiosk-ui-root main {
+  position: absolute !important; top: 58px !important; bottom: 0 !important;
+  left: 0 !important; right: 0 !important; width: 100% !important; max-width: none !important;
+  margin: 0 !important; padding: 12px 22px 18px !important;
+  overflow-x: hidden !important; overflow-y: auto !important;
+}
+#kiosk-ui-root .footer { display: none !important; }
+#kiosk-ui-root .keyboard, #kiosk-ui-root .share-modal { position: absolute !important; }
+#kiosk-ui-root .screen { min-height: 0 !important; }
+#kiosk-ui-root .langwrap, #kiosk-ui-root .langlayout { min-height: 0 !important; }
+#kiosk-ui-root .langphoto { min-height: 170px !important; height: 170px !important; }
+#kiosk-ui-root .vr-map-fallback {
+  width: 100%; min-height: 190px; height: 190px; border: 1px solid #cbd7e2;
+  border-radius: 10px; padding: 22px; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; gap: 10px; text-align: center;
+  color: #24405b; background: linear-gradient(135deg, #e8f0f7, #d6e4ef);
+}
+#kiosk-ui-root .vr-map-fallback strong { font-size: 17px; letter-spacing: .04em; }
+#kiosk-ui-root .vr-map-fallback span { max-width: 620px; font-size: 13px; line-height: 1.5; }
+
+</style>
+</head>
+<body>
+
+<div id="overlay">
+  <div class="card">
+    <h1>BMC Housing Safety — Virtual Civic Environment</h1>
+    <p class="sub">A walkable municipal ward office lobby · Student project, ISDI Mumbai · Not an official BMC website</p>
+    <div class="row">
+      <button id="start" class="btn" disabled>Loading…</button>
+      <button id="audio1" class="btn alt" aria-pressed="true">Audio: On</button>
+    </div>
+    <p id="status">Checking VR support…</p>
+    <div class="guides">
+      <div>
+        <h2>Desktop controls</h2>
+        <ul>
+          <li><b>W A S D</b> / arrow keys: walk</li>
+          <li><b>Shift</b>: move faster</li>
+          <li><b>Mouse</b>: look (Esc frees the cursor; drag also looks)</li>
+          <li><b>Left-click</b>: doors, notices, light switch</li>
+          <li><b>Scroll</b>: zoom · <b>F</b>: first / third person</li>
+          <li><b>M</b>: audio on / off</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Meta Quest controls</h2>
+        <ul>
+          <li><b>Left stick</b>: walk where you look</li>
+          <li><b>Right stick</b>: 30° snap turn</li>
+          <li><b>Point + index trigger</b>: activate</li>
+          <li><b>Hands</b>: point and pinch to activate</li>
+          <li>Walking with sticks needs controllers</li>
+          <li>Press <b>Enter VR</b> below to begin</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="vr-slot"></div>
+<div id="dot" class="hud"></div>
+<div id="label" class="hud"></div>
+<div id="toast" class="hud" role="status"></div>
+<div id="corner" class="hud">
+  <button id="audio2">Audio: On</button>
+  <button id="menu">Help</button>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script>
+  // Plain script so that a failed CDN load or start-up error is still reported.
+  window.__fail = function (msg) {
+    document.getElementById('status').textContent = msg;
+    document.getElementById('start').textContent = 'Unavailable';
+  };
+  setTimeout(function () {
+    if (!window.__ready) window.__fail('The 3D environment did not load. Check your internet connection (Three.js comes from cdn.jsdelivr.net), use an up-to-date browser, and reload.');
+  }, 15000);
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { VRButton } from 'three/addons/webxr/VRButton.js';
+import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
+import { XRHandModelFactory } from 'three/addons/webxr/XRHandModelFactory.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { HTMLMesh } from 'three/addons/interactive/HTMLMesh.js';
+import { InteractiveGroup } from 'three/addons/interactive/InteractiveGroup.js';
+
+const $ = id => document.getElementById(id);
+const EYE = 1.6, RADIUS = 0.3, FOV = 70;
+
+/* ───────────── Renderer, scene, camera rig ───────────── */
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+} catch (e) {
+  window.__ready = true;
+  window.__fail('WebGL is not available in this browser, so the 3D environment cannot be shown.');
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;       // shadows are redrawn only when the doors move
+renderer.shadowMap.needsUpdate = true;
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local-floor');
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xcfe0ee);
+scene.fog = new THREE.Fog(0xcfe0ee, 22, 80);
+
+const camera = new THREE.PerspectiveCamera(FOV, window.innerWidth / window.innerHeight, 0.05, 150);
+camera.rotation.order = 'YXZ';
+camera.position.set(0, EYE, 0);
+const rig = new THREE.Group();
+rig.position.set(0, 0, 5.4);
+rig.add(camera);
+scene.add(rig);
+
+/* ───────────── Materials and geometry helpers ───────────── */
+const lambert = (color, extra = {}) => new THREE.MeshLambertMaterial({ color, ...extra });
+const M = {
+  wall: lambert(0xece8df), ceiling: lambert(0xf2f1ed, { emissive: 0x2a2a28 }),
+  blue: lambert(0x2f5d8a), blueDark: lambert(0x1f3f60), grey: lambert(0x4a5056),
+  greyLight: lambert(0xa9adb0), steel: lambert(0x8c949b), wood: lambert(0xa9825a),
+  white: lambert(0xf7f6f2), cork: lambert(0xb79a72), skin: lambert(0xb98263),
+  hair: lambert(0x241c18), shirtA: lambert(0xd7d9dc), shirtB: lambert(0xa5564a),
+  shirtC: lambert(0x4f7d6a), shirtD: lambert(0xc99a3d), trousers: lambert(0x333a46),
+  leaf: lambert(0x4e7a48), pot: lambert(0x8a5a44), paper: lambert(0xe9e4d4),
+  road: lambert(0x8d8e8c), tankBlack: lambert(0x2b2d30), tarp: lambert(0x3d73a8),
+  cityA: lambert(0xd9c7a8), cityB: lambert(0xc4a39a), cityC: lambert(0xa9bcc2),
+  cityD: lambert(0xd8d3c8), cityWin: lambert(0x5d6d7c), switchPlate: lambert(0xdfe2e4),
+  glass: new THREE.MeshBasicMaterial({ color: 0xbfdcef, transparent: true, opacity: 0.14, depthWrite: false }),
+  lamp: new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }),
+};
+
+const geoCache = new Map();
+function cached(key, make) {
+  if (!geoCache.has(key)) geoCache.set(key, make());
+  return geoCache.get(key);
+}
+const boxGeo = (w, h, d) => cached(`b${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d));
+const cylGeo = (rt, rb, h, s = 12) => cached(`c${rt},${rb},${h},${s}`, () => new THREE.CylinderGeometry(rt, rb, h, s));
+const sphGeo = (r, w = 10, h = 8) => cached(`s${r},${w},${h}`, () => new THREE.SphereGeometry(r, w, h));
+
+const staticRoot = new THREE.Group();   // merged by material after construction
+
+// Physical kiosk and its live, interactive website touchscreen.
+let kioskRoot = null, kioskUiRoot = null, kioskUiMesh = null, kioskUiMain = null, kioskInteractive = null;
+let kioskTextureRefreshQueued = false;
+
+function mesh(geo, mat, x, y, z, parent = staticRoot, cast = false, receive = false) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.castShadow = cast;
+  m.receiveShadow = receive;
+  parent.add(m);
+  return m;
+}
+const box = (w, h, d, mat, x, y, z, parent, cast, receive) => mesh(boxGeo(w, h, d), mat, x, y, z, parent, cast, receive);
+
+// Collision footprints (x/z rectangles). h is used to block the interaction ray.
+const solids = [];
+function solid(cx, cz, w, d, h) {
+  const s = { minX: cx - w / 2, maxX: cx + w / 2, minZ: cz - d / 2, maxZ: cz + d / 2, h };
+  s.box = new THREE.Box3(new THREE.Vector3(s.minX, 0, s.minZ), new THREE.Vector3(s.maxX, h, s.maxZ));
+  solids.push(s);
+  return s;
+}
+
+/* ───────────── Canvas text (generated in code, no image files) ───────────── */
+function canvasTexture(w, h, draw) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  draw(g, w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+function wrapText(g, text, x, y, maxW, lineH) {
+  let line = '';
+  for (const word of text.split(' ')) {
+    const test = line ? line + ' ' + word : word;
+    if (g.measureText(test).width > maxW && line) { g.fillText(line, x, y); line = word; y += lineH; }
+    else line = test;
+  }
+  g.fillText(line, x, y);
+  return y + lineH;
+}
+const FONT = 'system-ui, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif';
+function signPlane(w, h, lines, bg, fg) {
+  const pw = 1024, ph = Math.round(1024 * h / w);
+  const tex = canvasTexture(pw, ph, g => {
+    g.fillStyle = bg; g.fillRect(0, 0, pw, ph);
+    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+    lines.forEach((l, i) => {
+      g.font = `600 ${Math.floor(ph / (lines.length + 0.9) * (i ? 0.72 : 0.92))}px ${FONT}`;
+      g.fillText(l, pw / 2, ph * (i + 0.75) / (lines.length + 0.5), pw - 30);
+    });
+  });
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }));
+}
+
+/* ───────────── Architecture ───────────── */
+function buildFloor() {
+  const tex = canvasTexture(512, 512, g => {
+    g.fillStyle = '#c9c8c4'; g.fillRect(0, 0, 512, 512);
+    const chips = ['#a7a6a2', '#dedcd6', '#8f9398', '#b9b1a4', '#e8e6e0'];
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 2600; i++) {
+      g.fillStyle = chips[i % chips.length];
+      g.beginPath();
+      g.arc(rnd() * 512, rnd() * 512, 1 + rnd() * 3, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.strokeStyle = '#a3a29e'; g.lineWidth = 3; g.strokeRect(0, 0, 512, 512);
+  });
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(12, 10);
+  const floor = mesh(new THREE.PlaneGeometry(18.4, 14.4), lambert(0xffffff, { map: tex }), 0, 0, 0, scene, false, true);
+  floor.rotation.x = -Math.PI / 2;
+}
+
+/* A wall with window openings. axis 'x' runs along X; axis 'z' runs along Z. */
+function buildWall(axis, fixed, from, to, windows = []) {
+  const T = 0.2;
+  const piece = (a, b, y0, y1, mat = M.wall, thick = T, cast = true) => {
+    const len = b - a, hgt = y1 - y0;
+    if (len <= 0.001 || hgt <= 0.001) return;
+    const mid = (a + b) / 2, y = (y0 + y1) / 2;
+    if (axis === 'x') box(len, hgt, thick, mat, mid, y, fixed, staticRoot, cast, true);
+    else box(thick, hgt, len, mat, fixed, y, mid, staticRoot, cast, true);
+  };
+  let cursor = from;
+  for (const [a, b] of windows) {
+    piece(cursor, a, 0, 4);
+    piece(a, b, 0, 0.6);
+    piece(a, b, 3.3, 4);
+    buildWindow(piece, a, b);
+    cursor = b;
+  }
+  piece(cursor, to, 0, 4);
+}
+function buildWindow(piece, a, b) {
+  piece(a, b, 0.6, 3.3, M.glass, 0.02, false);
+  piece(a, b, 0.58, 0.66, M.grey, 0.3);                 // sill
+  piece(a, b, 3.24, 3.32, M.grey, 0.24);                // head
+  piece(a, b, 2.55, 2.6, M.grey, 0.1);                  // transom
+  const bays = Math.max(1, Math.round((b - a) / 1.2));
+  for (let i = 0; i <= bays; i++) {                     // mullions
+    const p = a + (b - a) * i / bays;
+    piece(p - 0.035, p + 0.035, 0.6, 3.3, M.grey, 0.14);
+  }
+}
+
+function buildShell() {
+  buildFloor();
+  buildWall('x', -7.1, -9.2, 9.2);                                  // north
+  buildWall('z', -9.1, -7, 7);                                      // west
+  buildWall('z', 9.1, -7, 7, [[-6, -2.4], [-1.6, 2], [2.8, 6.2]]);  // east
+  buildWall('x', 7.1, -9.2, -1.5, [[-8.2, -3.6]]);                  // south, left of door
+  buildWall('x', 7.1, 1.5, 9.2, [[3.6, 8.2]]);                      // south, right of door
+  box(3, 1.2, 0.2, M.wall, 0, 3.4, 7.1, staticRoot, true, true);    // above door
+
+  solid(0, -7.1, 18.4, 0.2, 4);
+  solid(-9.1, 0, 0.2, 14, 4);
+  solid(9.1, 0, 0.2, 14, 4);
+  solid(-5.35, 7.1, 7.7, 0.2, 4);
+  solid(5.35, 7.1, 7.7, 0.2, 4);
+
+  box(18.4, 0.15, 14.4, M.ceiling, 0, 4.075, 0, staticRoot, true);
+  for (const x of [-4.2, 4.2]) box(0.35, 0.22, 14, M.white, x, 3.89, 0);
+  for (const z of [-2.5, 1.5]) box(18, 0.16, 0.3, M.white, 0, 3.92, z);
+  for (const x of [-6.6, -2, 2, 6.6])
+    for (const z of [-4.7, -0.5, 4.1]) {
+      box(1.5, 0.04, 0.5, M.greyLight, x, 3.98, z);
+      box(1.38, 0.02, 0.4, M.lamp, x, 3.95, z);
+    }
+
+  // Skirting and blue dado band on solid walls
+  const trim = (w, d, x, z) => {
+    box(w, 0.14, d, M.grey, x, 0.07, z);
+    box(w, 0.09, d, M.blue, x, 1.0, z);
+  };
+  trim(18, 0.03, 0, -6.985);
+  trim(0.03, 14, -8.985, 0);
+  // Back wall feature panel and signage
+  box(8.4, 4, 0.06, M.blueDark, 0, 2, -6.96);
+  for (let x = -4; x <= 4.01; x += 0.5) box(0.05, 2.1, 0.05, M.blue, x, 1.15, -6.91);
+  const sign = signPlane(6, 1.05, ['MUNICIPAL WARD OFFICE', 'नागरी सुविधा केंद्र · Citizen Facilitation Centre'], '#1f3f60', '#ffffff');
+  sign.position.set(0, 2.92, -6.9);
+  scene.add(sign);
+  const exitSign = signPlane(1.4, 0.3, ['ENTRANCE / EXIT'], '#2f5d8a', '#ffffff');
+  exitSign.position.set(0, 3.2, 6.98);
+  exitSign.rotation.y = Math.PI;
+  scene.add(exitSign);
+}
+
+function makePillar(x, z) {
+  box(0.55, 4, 0.55, M.white, x, 2, z, staticRoot, true, true);
+  box(0.6, 0.22, 0.6, M.grey, x, 0.11, z);
+  box(0.6, 0.12, 0.6, M.blue, x, 2.95, z);
+  box(0.68, 0.14, 0.68, M.greyLight, x, 3.93, z);
+  solid(x, z, 0.6, 0.6, 4);
+}
+
+function makeBench(x, z, rotY) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = rotY;
+  staticRoot.add(g);
+  for (let i = 0; i < 3; i++) box(2.4, 0.05, 0.14, M.wood, 0, 0.46, -0.16 + i * 0.17, g, true, true);
+  for (let i = 0; i < 2; i++) box(2.4, 0.13, 0.045, M.blue, 0, 0.68 + i * 0.17, -0.27, g, true);
+  for (const lx of [-1.05, 0, 1.05]) {
+    box(0.07, 0.44, 0.48, M.grey, lx, 0.22, 0, g, true);
+    box(0.06, 0.52, 0.05, M.grey, lx, 0.7, -0.31, g, true);
+  }
+  const turned = Math.abs(Math.sin(rotY)) > 0.5;
+  solid(x, z, turned ? 0.66 : 2.45, turned ? 2.45 : 0.66, 0.95);
+}
+
+function makeCounter(z) {
+  box(5.2, 1.04, 0.7, M.white, 0, 0.52, z, staticRoot, true, true);
+  box(5.4, 0.07, 0.9, M.grey, 0, 1.08, z, staticRoot, true, true);
+  box(5.22, 0.5, 0.03, M.blue, 0, 0.55, z + 0.365);
+  box(5.22, 0.1, 0.04, M.grey, 0, 0.05, z + 0.36);
+  for (const x of [-1.9, -1.4, 1.6]) {                    // document stacks
+    box(0.3, 0.05, 0.4, M.paper, x, 1.14, z);
+    box(0.28, 0.04, 0.38, M.blue, x, 1.185, z);
+  }
+  mesh(cylGeo(0.1, 0.07, 0.18), M.pot, 2.35, 1.2, z);
+  mesh(sphGeo(0.18, 8, 6), M.leaf, 2.35, 1.42, z);
+  solid(0, z, 5.4, 0.9, 1.12);
+  const s = signPlane(1.6, 0.28, ['RECEPTION · स्वागत कक्ष'], '#f7f6f2', '#1f3f60');
+  s.position.set(0, 0.84, z + 0.39);
+  scene.add(s);
+}
+
+function makePlant(x, z) {
+  mesh(cylGeo(0.28, 0.2, 0.5), M.pot, x, 0.25, z, staticRoot, true);
+  for (const [dx, y, dz, r] of [[0, 0.82, 0, 0.32], [0.14, 1.08, 0.05, 0.24], [-0.12, 1.15, -0.06, 0.2]])
+    mesh(sphGeo(r, 8, 6), M.leaf, x + dx, y, z + dz, staticRoot, true);
+  solid(x, z, 0.6, 0.6, 1.3);
+}
+
+function makeFigure(shirt, parent = staticRoot) {
+  const g = new THREE.Group();
+  parent.add(g);
+  for (const s of [-1, 1]) {
+    mesh(cylGeo(0.075, 0.06, 0.86, 8), M.trousers, s * 0.1, 0.45, 0, g, true);
+    box(0.11, 0.07, 0.24, M.hair, s * 0.1, 0.035, 0.04, g);
+    const arm = mesh(cylGeo(0.05, 0.04, 0.62, 8), shirt, s * 0.27, 1.14, 0, g, true);
+    arm.rotation.z = s * 0.08;
+    mesh(sphGeo(0.045, 8, 6), M.skin, s * 0.3, 0.8, 0, g);
+  }
+  const torso = mesh(cylGeo(0.22, 0.17, 0.6, 10), shirt, 0, 1.17, 0, g, true);
+  torso.scale.z = 0.65;
+  mesh(cylGeo(0.05, 0.05, 0.1, 8), M.skin, 0, 1.51, 0, g);
+  mesh(sphGeo(0.125), M.skin, 0, 1.65, 0, g, true);
+  mesh(sphGeo(0.13), M.hair, 0, 1.69, -0.025, g);
+  return g;
+}
+function placeFigure(shirt, x, z, rotY, collide = true) {
+  const f = makeFigure(shirt);
+  f.position.set(x, 0, z);
+  f.rotation.y = rotY;
+  if (collide) solid(x, z, 0.5, 0.5, 1.75);
+}
+
+function buildCity() {
+  box(110, 0.1, 110, M.road, 0, -0.12, 0);
+  const walls = [M.cityA, M.cityB, M.cityC, M.cityD];
+  const building = (x, z, w, h, d, i, faceX) => {
+    box(w, h, d, walls[i % walls.length], x, h / 2, z);
+    for (let y = 1.6; y < h - 0.8; y += 1.5) {        // window bands facing the office
+      if (faceX) box(0.06, 0.6, d * 0.82, M.cityWin, x - w / 2 - 0.02, y, z);
+      else box(w * 0.82, 0.6, 0.06, M.cityWin, x, y, z - d / 2 - 0.02);
+    }
+    mesh(cylGeo(0.6, 0.6, 0.9, 10), M.tankBlack, x, h + 0.45, z);
+    if (i % 3 === 0) box(w * 0.5, 0.08, d * 0.4, M.tarp, x, h + 0.06, z + d * 0.25);
+  };
+  for (let i = 0; i < 8; i++) building(22 + (i % 3) * 4, -24 + i * 6.6, 4.5, 5 + ((i * 7) % 9), 5, i, true);
+  for (let i = 0; i < 8; i++) building(-25 + i * 6.8, 24 + (i % 3) * 4, 5, 4 + ((i * 5) % 10), 4.5, i + 1, false);
+  for (const [x, z] of [[12, -5], [12.5, 3.5], [13, 11], [6, 12], [-6, 12.5], [-12, 11]]) {   // palms
+    mesh(cylGeo(0.1, 0.17, 3.6, 7), M.wood, x, 1.8, z);
+    for (let k = 0; k < 6; k++) {
+      const a = k * Math.PI / 3;
+      const leaf = box(1.5, 0.05, 0.32, M.leaf, x + Math.cos(a) * 0.65, 3.55, z - Math.sin(a) * 0.65);
+      leaf.rotation.order = 'YZX';
+      leaf.rotation.set(0, a, -0.3);
+    }
+  }
+  // Entrance porch with railing
+  box(4.6, 0.1, 2.4, M.greyLight, 0, -0.05, 8.4, staticRoot, false, true);
+  for (const x of [-2.25, 2.25]) { box(0.08, 0.08, 2.4, M.steel, x, 1, 8.4); box(0.08, 1, 0.08, M.steel, x, 0.5, 9.55); }
+  box(4.58, 0.08, 0.08, M.steel, 0, 1, 9.55);
+  solid(-2.25, 8.4, 0.1, 2.5, 1);
+  solid(2.25, 8.4, 0.1, 2.5, 1);
+  solid(0, 9.6, 4.6, 0.1, 1);
+}
+
+function mergeStatic() {
+  staticRoot.updateMatrixWorld(true);
+  const groups = new Map();
+  staticRoot.traverse(o => {
+    if (!o.isMesh) return;
+    const key = `${o.material.uuid}|${o.castShadow}|${o.receiveShadow}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(o);
+  });
+  for (const list of groups.values()) {
+    const geos = list.map(o => o.geometry.clone().applyMatrix4(o.matrixWorld));
+    const merged = mergeGeometries(geos, false);
+    if (!merged) { list.forEach(o => scene.attach(o)); continue; }
+    const m = new THREE.Mesh(merged, list[0].material);
+    m.castShadow = list[0].castShadow;
+    m.receiveShadow = list[0].receiveShadow;
+    m.matrixAutoUpdate = false;
+    scene.add(m);
+    geos.forEach(g => g.dispose());
+  }
+}
+
+/* ───────────── Lighting ───────────── */
+const hemi = new THREE.HemisphereLight(0xdcecff, 0xbab3a6, 1.7);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1d8, 2.4);
+sun.position.set(16, 9, 7);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 45 });
+sun.shadow.bias = -0.0005;
+sun.shadow.normalBias = 0.03;
+sun.shadow.radius = 3;
+scene.add(sun);
+const lamps = [[-5, 0.5], [0, -3.5], [5, 0.5]].map(([x, z]) => {
+  const l = new THREE.PointLight(0xfff4e2, 10, 11, 1.6);
+  l.position.set(x, 3.4, z);
+  scene.add(l);
+  return l;
+});
+
+/* ───────────── Interaction registry ───────────── */
+const interactives = [];
+function interactive(obj, label, run, hover) {
+  obj.userData.action = { label, run, hover };
+  interactives.push(obj);
+}
+const hitMaterial = new THREE.MeshBasicMaterial({ visible: false });
+
+/* A. Sliding entrance doors */
+const door = { target: 0, t: 0, panels: [] };
+function buildDoors() {
+  for (const side of [-1, 1]) {
+    const g = new THREE.Group();
+    g.position.set(side * 0.75, 0, 6.9);
+    scene.add(g);
+    const glass = box(1.36, 2.55, 0.03, new THREE.MeshLambertMaterial({ color: 0x9fc6e0, transparent: true, opacity: 0.35 }), 0, 1.37, 0, g);
+    for (const x of [-0.715, 0.715]) box(0.07, 2.75, 0.07, M.grey, x, 1.39, 0, g, true);
+    for (const y of [0.1, 2.71]) box(1.36, 0.16, 0.07, M.grey, 0, y, 0, g, true);
+    box(1.36, 0.1, 0.045, M.blue, 0, 1.15, 0, g);
+    box(0.05, 0.55, 0.12, M.steel, -side * 0.58, 1.15, 0, g);
+    const hit = box(1.5, 2.8, 0.12, hitMaterial, 0, 1.4, 0, g);
+    interactive(hit, () => door.target ? 'Close entrance doors' : 'Open entrance doors', toggleDoors,
+      on => glass.material.emissive.set(on ? 0x1c4a6e : 0x000000));
+    door.panels.push({ g, side });
+  }
+  box(6.2, 0.16, 0.2, M.grey, 0, 2.86, 6.9);   // track
+  door.solid = solid(0, 6.98, 3, 0.2, 2.8);
+  door.solid.isDoor = true;
+}
+function toggleDoors() {
+  const p = headPosition();
+  if (door.target === 1 && Math.abs(p.x) < 1.8 && p.z > 6.45 && p.z < 7.55) {
+    notify('Step clear of the doorway to close the doors');
+    return;
+  }
+  door.target = door.target ? 0 : 1;
+  notify(door.target ? 'Entrance doors opening' : 'Entrance doors closing');
+}
+function updateDoors(dt) {
+  if (door.t === door.target) return;
+  door.t = door.target > door.t ? Math.min(1, door.t + dt / 1.2) : Math.max(0, door.t - dt / 1.2);
+  const eased = door.t * door.t * (3 - 2 * door.t);
+  for (const p of door.panels) p.g.position.x = p.side * (0.75 + 1.5 * eased);
+  renderer.shadowMap.needsUpdate = true;
+}
+
+/* B. Notice board (sample content for a student project) */
+const NOTICES = [
+  ['MONSOON SAFETY', 'Check your building before the rains', 'Look for leaking terraces, blocked drains and loose plaster. Report problems to your housing society and ward office early.'],
+  ['STRUCTURAL AUDIT', 'Older buildings need regular checks', 'Societies should keep a structural audit report by a qualified engineer and act on its repair advice. Ask the ward office which rules apply to your building.'],
+  ['WARNING SIGNS', 'Cracks, tilting, sagging slabs', 'Widening cracks, exposed rusted steel, falling concrete or doors that suddenly jam can signal structural distress. Move away and report it at once.'],
+  ['REPAIR WORKS', 'Do not remove load-bearing walls', 'Internal alterations to columns, beams or walls can weaken the whole building. Get professional advice and the required permission first.'],
+  ['FIRE SAFETY', 'Keep exits and staircases clear', 'Do not store items in corridors, refuge areas or stairwells. Know your assembly point and keep extinguishers serviced.'],
+  ['EMERGENCY', 'If a building is unsafe, leave first', 'Get everyone out, keep clear of the structure and call the emergency services (112 in India). Do not go back in for belongings.'],
+];
+const board = { selected: -1, hovered: -1, frames: [] };
+const BX = -8.9, BZ = 0.3;
+let annotation, annoCanvas, annoTex;
+
+function buildNoticeBoard() {
+  box(0.08, 1.85, 4, M.grey, -8.96, 1.75, BZ, staticRoot, true);
+  box(0.04, 1.7, 3.85, M.cork, -8.92, 1.75, BZ);
+  const title = signPlane(2.4, 0.3, ['PUBLIC NOTICES · सूचना फलक'], '#2f5d8a', '#ffffff');
+  title.position.set(-8.9, 2.88, BZ);
+  title.rotation.y = Math.PI / 2;
+  scene.add(title);
+  const note = signPlane(2.4, 0.13, ['Sample notices for a student project — not official'], '#4a5056', '#ffffff');
+  note.position.set(-8.89, 0.72, BZ);
+  note.rotation.y = Math.PI / 2;
+  scene.add(note);
+
+  NOTICES.forEach(([heading, summary], i) => {
+    const col = i % 3, row = Math.floor(i / 3);
+    const z = BZ + (1 - col) * 1.24, y = 2.14 - row * 0.78;
+    const tex = canvasTexture(512, 336, g => {
+      g.fillStyle = '#fbf9f2'; g.fillRect(0, 0, 512, 336);
+      g.fillStyle = i === 5 ? '#9c4a3c' : '#2f5d8a'; g.fillRect(0, 0, 512, 96);
+      g.fillStyle = '#fff'; g.font = `700 44px ${FONT}`; g.textAlign = 'center';
+      g.fillText(heading, 256, 64, 480);
+      g.fillStyle = '#222b33'; g.font = `600 38px ${FONT}`;
+      wrapText(g, summary, 256, 160, 440, 48);
+      g.fillStyle = '#6b747c'; g.font = `26px ${FONT}`;
+      g.fillText('SAMPLE · select to read', 256, 305);
+    });
+    const frame = box(0.012, 0.72, 1.07, new THREE.MeshBasicMaterial({ color: 0xffc247 }), -8.892, y, z, scene);
+    frame.visible = false;
+    const card = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.656), new THREE.MeshLambertMaterial({ map: tex, emissive: 0x222222 }));
+    card.position.set(-8.875, y, z);
+    card.rotation.y = Math.PI / 2;
+    scene.add(card);
+    mesh(sphGeo(0.028, 8, 6), i % 2 ? M.shirtB : M.shirtD, -8.855, y + 0.3, z);
+    board.frames.push(frame);
+    interactive(card, () => board.selected === i ? 'Close notice' : 'Read: ' + heading,
+      () => selectNotice(board.selected === i ? -1 : i),
+      on => { board.hovered = on ? i : (board.hovered === i ? -1 : board.hovered); refreshFrames(); });
+  });
+
+  // Floating annotation panel with its own close button
+  annoCanvas = document.createElement('canvas');
+  annoCanvas.width = 768; annoCanvas.height = 512;
+  annoTex = new THREE.CanvasTexture(annoCanvas);
+  annoTex.colorSpace = THREE.SRGBColorSpace;
+  annotation = new THREE.Group();
+  annotation.rotation.y = Math.PI / 2;
+  annotation.visible = false;
+  scene.add(annotation);
+  const flat = map => new THREE.MeshBasicMaterial({ map, toneMapped: false, fog: false });
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.9), flat(annoTex));
+  annotation.add(panel);
+  interactive(panel, () => '', null);          // blocks clicks to notices behind it
+  const closeTex = canvasTexture(384, 112, g => {
+    g.fillStyle = '#9c4a3c'; g.fillRect(0, 0, 384, 112);
+    g.fillStyle = '#fff'; g.font = `700 54px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('✕  CLOSE', 192, 58);
+  });
+  const close = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.14), flat(closeTex));
+  close.position.set(0, -0.54, 0.001);
+  annotation.add(close);
+  interactive(close, () => 'Close notice', () => selectNotice(-1), on => close.scale.setScalar(on ? 1.12 : 1));
+}
+function refreshFrames() {
+  board.frames.forEach((f, i) => { f.visible = i === board.selected || i === board.hovered; });
+}
+function selectNotice(i) {
+  board.selected = i;
+  refreshFrames();
+  annotation.visible = i >= 0;
+  if (i < 0) return;
+  const [heading, summary, body] = NOTICES[i];
+  const g = annoCanvas.getContext('2d');
+  g.fillStyle = '#16324d'; g.fillRect(0, 0, 768, 512);
+  g.fillStyle = '#ffc247'; g.fillRect(0, 0, 768, 12);
+  g.textAlign = 'left';
+  g.font = `700 46px ${FONT}`; g.fillText(heading, 40, 82, 690);
+  g.fillStyle = '#cfe0ee'; g.font = `600 32px ${FONT}`;
+  let y = wrapText(g, summary, 40, 140, 690, 40);
+  g.fillStyle = '#ffffff'; g.font = `32px ${FONT}`;
+  wrapText(g, body, 40, y + 24, 690, 43);
+  g.fillStyle = '#9fb4c7'; g.font = `24px ${FONT}`;
+  g.fillText('Sample information — student project', 40, 486);
+  annoTex.needsUpdate = true;
+  // Show it beside the chosen card so the highlight stays visible
+  const z = BZ + (1 - i % 3) * 1.24;
+  annotation.position.set(BX + 0.4, 1.78, i % 3 === 0 ? z - 1.34 : z + (i % 3 === 1 ? 1.28 : 1.34));
+}
+
+/* C. Light switch on the right-hand front pillar */
+const light = { evening: false };
+let rocker, led;
+function buildSwitch(x, z) {
+  const g = new THREE.Group();
+  g.position.set(x, 1.3, z);
+  scene.add(g);
+  box(0.26, 0.4, 0.03, M.switchPlate, 0, 0, 0.015, g);
+  const rockerMat = lambert(0xffffff);
+  rocker = box(0.13, 0.19, 0.04, rockerMat, 0, -0.02, 0.045, g);
+  rocker.rotation.x = -0.22;
+  led = mesh(sphGeo(0.022, 8, 6), new THREE.MeshBasicMaterial({ color: 0x3ddc84 }), 0, 0.145, 0.04, g);
+  const tag = signPlane(0.42, 0.11, ['LOBBY LIGHTS'], '#1f3f60', '#ffffff');
+  tag.position.set(0, 0.3, 0.012);
+  g.add(tag);
+  const hit = box(0.44, 0.62, 0.1, hitMaterial, 0, 0.05, 0.05, g);
+  interactive(hit, () => light.evening ? 'Switch to bright lighting' : 'Switch to evening lighting', toggleLights,
+    on => rockerMat.emissive.set(on ? 0x5a4a10 : 0x000000));
+}
+function toggleLights() {
+  light.evening = !light.evening;
+  const e = light.evening;
+  hemi.intensity = e ? 0.55 : 1.7;
+  sun.intensity = e ? 0.5 : 2.4;
+  sun.color.set(e ? 0xffb16a : 0xfff1d8);
+  lamps.forEach(l => { l.intensity = e ? 5 : 10; l.color.set(e ? 0xffc27a : 0xfff4e2); });
+  M.lamp.color.set(e ? 0x7a5a38 : 0xffffff);
+  M.ceiling.emissive.set(e ? 0x0c0a08 : 0x2a2a28);
+  scene.background.set(e ? 0x6f6a82 : 0xcfe0ee);
+  scene.fog.color.copy(scene.background);
+  rocker.rotation.x = e ? 0.22 : -0.22;
+  led.material.color.set(e ? 0xffa033 : 0x3ddc84);
+  notify(e ? 'Lighting: evening (warm, low)' : 'Lighting: day (bright)');
+}
+
+/* ───────────── Build the world ───────────── */
+buildShell();
+for (const x of [-4.2, 4.2]) for (const z of [-2.5, 1.5]) makePillar(x, z);
+makeCounter(-4.6);
+makeBench(6.8, -2.6, -Math.PI / 2);
+makeBench(6.8, 1.9, -Math.PI / 2);
+makeBench(-6.2, -4.8, 0);
+makePlant(-8.3, 6.3);
+makePlant(8.3, -6.3);
+makePlant(-8.3, -6.3);
+placeFigure(M.shirtA, 0.7, -5.55, 0, false);          // receptionist
+placeFigure(M.shirtB, -1.2, -3.55, Math.PI - 0.2);    // visitor at counter
+placeFigure(M.shirtC, -7.2, 2.5, -1.9);               // reading near the board
+placeFigure(M.shirtD, 5.6, 4.6, -2.3);
+buildCity();
+buildDoors();
+buildNoticeBoard();
+buildSwitch(4.2, 1.5 + 0.275);
+mergeStatic();
+
+/* ───────────── Physical kiosk + live touchscreen ───────────── */
+function refreshKioskTexture() {
+  if (!kioskUiMesh || kioskTextureRefreshQueued) return;
+  kioskTextureRefreshQueued = true;
+  requestAnimationFrame(() => {
+    kioskTextureRefreshQueued = false;
+    const texture = kioskUiMesh?.material?.map;
+    if (texture && typeof texture.update === 'function') texture.update();
+    else if (texture) texture.needsUpdate = true;
+  });
+}
+
+async function mountKioskInterface() {
+  const response = await fetch('./kiosk-interface.html', { cache: 'no-store' });
+  if (!response.ok) throw new Error(`Could not load kiosk-interface.html (HTTP ${response.status})`);
+  const source = await response.text();
+  const parsed = new DOMParser().parseFromString(source, 'text/html');
+  const root = document.createElement('div');
+  root.id = 'kiosk-ui-root';
+
+  // Adopt the original website body nodes into this document so HTMLMesh can paint them
+  // and the original website's document.getElementById/querySelector handlers keep working.
+  for (const node of [...parsed.body.childNodes]) {
+    if (node.nodeType === Node.ELEMENT_NODE && node.tagName === 'SCRIPT') continue;
+    root.appendChild(document.importNode(node, true));
+  }
+  document.body.appendChild(root);
+  kioskUiRoot = root;
+  kioskUiMain = root.querySelector('main');
+
+  // HTMLMesh paints DOM but cannot paint a nested external map iframe. Replace only those
+  // iframes with a truthful local fallback; don't invent a map or building locations.
+  root.querySelectorAll('iframe').forEach((frame, index) => {
+    const fallback = document.createElement('div');
+    fallback.className = 'vr-map-fallback ' + (index === 0 ? 'map-preview' : 'map');
+    fallback.innerHTML = '<strong>MUMBAI MAP PREVIEW</strong><span>The embedded live map is not rendered on this 3D touchscreen. Use Browse Buildings to open verified records. No building pins are fabricated.</span>';
+    frame.replaceWith(fallback);
+  });
+
+  let websiteScript = parsed.body.querySelector('script')?.textContent || '';
+  // Keep the website's night mode scoped to the touchscreen rather than the outer environment.
+  websiteScript = websiteScript.replace(
+    "document.body.classList.toggle('night')",
+    "document.getElementById('kiosk-ui-root').classList.toggle('night')"
+  );
+  const runner = document.createElement('script');
+  runner.textContent = websiteScript;
+  document.body.appendChild(runner);
+  runner.remove();
+
+  // Three.js HTMLMesh synthesizes mouse events for the UI. Explicitly focus all
+  // editable inputs and textareas so the site's own focusin/on-screen-keyboard
+  // logic also works for VR fields (including tel inputs and textareas).
+  root.querySelectorAll('input:not([type="file"]):not([readonly]), textarea').forEach(field => {
+    field.addEventListener('click', () => field.focus());
+  });
+
+  root.addEventListener('input', refreshKioskTexture, true);
+  root.addEventListener('change', refreshKioskTexture, true);
+  root.addEventListener('click', () => setTimeout(refreshKioskTexture, 20), true);
+  root.addEventListener('scroll', refreshKioskTexture, true);
+
+  // Allow font/layout calculation to settle before HTMLMesh snapshots the DOM.
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  return root;
+}
+
+async function loadKioskAssets() {
+  await mountKioskInterface();
+
+  const mtlLoader = new MTLLoader();
+  mtlLoader.setPath('./assets/');
+  const materials = await mtlLoader.loadAsync('BMC_Safety_Kiosk_Assembly.mtl');
+  materials.preload();
+
+  const objLoader = new OBJLoader();
+  objLoader.setMaterials(materials);
+  objLoader.setPath('./assets/');
+  const model = await objLoader.loadAsync('BMC_Safety_Kiosk_Assembly.obj');
+
+  // The uploaded Fusion OBJ is Z-up and uses centimetre-sized coordinates. Convert to
+  // Three.js Y-up metres without altering the model's proportions.
+  kioskRoot = new THREE.Group();
+  kioskRoot.name = 'BMC Housing Safety Kiosk';
+  kioskRoot.position.set(2.5, 0, 0.2);
+  kioskRoot.rotation.x = -Math.PI / 2;
+  kioskRoot.scale.setScalar(0.01);
+  scene.add(kioskRoot);
+
+  model.name = 'BMC_Safety_Kiosk_Assembly';
+  model.traverse(object => {
+    if (!object.isMesh) return;
+    object.castShadow = true;
+    object.receiveShadow = true;
+    if (object.material) {
+      const mats = Array.isArray(object.material) ? object.material : [object.material];
+      mats.forEach(material => { material.side = THREE.DoubleSide; });
+    }
+  });
+  kioskRoot.add(model);
+  kioskRoot.updateMatrixWorld(true);
+
+  // Derive the collision footprint from the actual imported mesh bounds.
+  const modelBounds = new THREE.Box3().setFromObject(model);
+  const modelSize = modelBounds.getSize(new THREE.Vector3());
+  const modelCenter = modelBounds.getCenter(new THREE.Vector3());
+  const kioskBlock = solid(modelCenter.x, modelCenter.z, modelSize.x + 0.12, modelSize.z + 0.12, modelSize.y + 0.05);
+  kioskBlock.isKiosk = true;
+
+  // The Active_Area_Cover_Glass vertices form a 16:9 slab (47.5967 × 26.7732 cm),
+  // tilted 20° back. Its fitted centre is (0, -16.58749, 117.47667) cm and its
+  // front face is 3 mm along the outward normal. Place the UI another 2.5 mm forward.
+  kioskInteractive = new InteractiveGroup();
+  kioskRoot.add(kioskInteractive);
+  kioskInteractive.listenToPointerEvents(renderer, camera);
+
+  kioskUiMesh = new HTMLMesh(kioskUiRoot);
+  kioskUiMesh.name = 'Live BMC Housing Safety touchscreen';
+  kioskUiMesh.position.set(0, -17.104321, 117.664778);
+  kioskUiMesh.rotation.x = THREE.MathUtils.degToRad(70);
+  // HTMLMesh uses a 1.024 × 0.576 m plane for the 1024 × 576 px DOM surface.
+  // Parent scale 0.01 converts the OBJ's centimetre coordinate space to metres.
+  kioskUiMesh.scale.setScalar(46.48119);
+  kioskUiMesh.material.side = THREE.DoubleSide;
+  kioskUiMesh.material.depthWrite = false;
+  kioskUiMesh.material.polygonOffset = true;
+  kioskUiMesh.material.polygonOffsetFactor = -2;
+  kioskUiMesh.material.polygonOffsetUnits = -2;
+  kioskUiMesh.renderOrder = 3;
+  kioskInteractive.add(kioskUiMesh);
+
+  // Register the two existing VR controllers with the touchscreen interaction group.
+  for (const controller of kioskXRControllers) kioskInteractive.listenToXRControllerEvents(controller);
+
+  renderer.shadowMap.needsUpdate = true;
+  refreshKioskTexture();
+  window.__kiosk = { root: kioskRoot, model, screen: kioskUiMesh, ui: kioskUiRoot, bounds: modelBounds };
+  console.info('Kiosk model and live website touchscreen loaded.', { sizeMetres: modelSize.toArray(), screen: [0.4759674, 0.2677317] });
+}
+
+/* ───────────── Audio (generated with Web Audio, no files) ───────────── */
+const audio = { on: true, ctx: null, master: null };
+function startAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { notify('Audio is not supported in this browser'); return; }
+  if (!audio.ctx) {
+    const ctx = audio.ctx = new AC();
+    const master = audio.master = ctx.createGain();
+    master.gain.value = audio.on ? 1 : 0;
+    master.connect(ctx.destination);
+
+    const buf = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);   // room tone
+    const data = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < data.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; data[i] = last * 3.5; }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf; noise.loop = true;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
+    const ng = ctx.createGain(); ng.gain.value = 0.07;
+    noise.connect(lp).connect(ng).connect(master);
+    noise.start();
+
+    const chords = [[220, 277.18, 329.63], [196, 246.94, 293.66], [174.61, 220, 261.63], [196, 246.94, 329.63]];
+    let step = 0;
+    const playChord = () => {
+      if (ctx.state !== 'running') return;
+      const t = ctx.currentTime;
+      chords[step++ % chords.length].forEach((f, i) => tone(f, t + i * 0.5, 6.5, 0.018, 'sine', 1.8));
+    };
+    ctx.resume().then(playChord).catch(() => {});
+    setInterval(playChord, 6000);
+  }
+  audio.ctx.resume().catch(() => {});
+}
+function tone(freq, when, dur, vol, type, attack) {
+  const ctx = audio.ctx;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(vol, when + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+  o.connect(g).connect(audio.master);
+  o.start(when);
+  o.stop(when + dur + 0.05);
+}
+function clickSound() { if (audio.ctx) tone(760, audio.ctx.currentTime, 0.09, 0.12, 'triangle', 0.005); }
+function setAudio(on) {
+  audio.on = on;
+  if (on) startAudio();
+  if (audio.master) audio.master.gain.value = on ? 1 : 0;
+  for (const id of ['audio1', 'audio2']) $(id).textContent = 'Audio: ' + (on ? 'On' : 'Off');
+  $('audio1').setAttribute('aria-pressed', on);
+}
+
+/* ───────────── Messages (2D on desktop, in-world in VR) ───────────── */
+let toastTimer, vrToastUntil = 0;
+const vrToastCanvas = document.createElement('canvas');
+vrToastCanvas.width = 768; vrToastCanvas.height = 96;
+const vrToastTex = new THREE.CanvasTexture(vrToastCanvas);
+vrToastTex.colorSpace = THREE.SRGBColorSpace;
+const vrToast = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.09),
+  new THREE.MeshBasicMaterial({ map: vrToastTex, depthTest: false, toneMapped: false, fog: false }));
+vrToast.position.set(0, -0.32, -1.2);
+vrToast.renderOrder = 10;
+vrToast.visible = false;
+camera.add(vrToast);
+
+function notify(msg, ms = 2800) {
+  $('toast').textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('toast').textContent = ''; }, ms);
+  if (renderer.xr.isPresenting) {
+    const g = vrToastCanvas.getContext('2d');
+    g.fillStyle = '#14202c'; g.fillRect(0, 0, 768, 96);
+    g.fillStyle = '#fff'; g.font = `600 34px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(msg, 384, 50, 740);
+    vrToastTex.needsUpdate = true;
+    vrToast.visible = true;
+    vrToastUntil = performance.now() + ms;
+  }
+}
+
+/* ───────────── Picking ───────────── */
+const raycaster = new THREE.Raycaster();
+const tmpHit = new THREE.Vector3();
+function isShown(o) { for (; o; o = o.parent) if (!o.visible) return false; return true; }
+/* Nearest interactive object along raycaster.ray that is not hidden behind a solid. */
+function pick() {
+  raycaster.far = 16;
+  const hit = raycaster.intersectObjects(interactives, false).find(h => isShown(h.object));
+  if (!hit) return null;
+  for (const s of solids) {
+    if (s.isDoor) continue;
+    if (raycaster.ray.intersectBox(s.box, tmpHit) && tmpHit.distanceTo(raycaster.ray.origin) < hit.distance - 0.02) return null;
+  }
+  return hit;
+}
+function activate(hit) {
+  const a = hit && hit.object.userData.action;
+  if (!a || !a.run) return false;
+  clickSound();
+  a.run();
+  return true;
+}
+const hovered = new Map();     // pointer id -> object
+function setHover(id, obj) {
+  const prev = hovered.get(id) || null;
+  if (prev === obj) return;
+  hovered.set(id, obj);
+  if (prev && ![...hovered.values()].includes(prev)) prev.userData.action.hover?.(false);
+  obj?.userData.action.hover?.(true);
+}
+
+/* ───────────── Movement and collision ───────────── */
+const headTmp = new THREE.Vector3();
+function headPosition() { return camera.getWorldPosition(headTmp).clone().setY(0).add(thirdPersonCorrection()); }
+// In third person the camera is behind the player, so the player is the rig itself.
+function thirdPersonCorrection() {
+  const v = new THREE.Vector3();
+  if (view.third && !renderer.xr.isPresenting) {
+    const c = camera.getWorldPosition(new THREE.Vector3());
+    v.set(rig.position.x - c.x, 0, rig.position.z - c.z);
+  }
+  return v;
+}
+function depth(x, z, s) {
+  const d = Math.min(x - (s.minX - RADIUS), s.maxX + RADIUS - x, z - (s.minZ - RADIUS), s.maxZ + RADIUS - z);
+  return Math.max(0, d);
+}
+// A move is refused if it would push the player further into any footprint.
+function blocked(fromX, fromZ, toX, toZ) {
+  return solids.some(s => !(s.isDoor && door.t > 0.85) && depth(toX, toZ, s) > depth(fromX, fromZ, s) + 1e-6);
+}
+function movePlayer(dx, dz) {
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.08));
+  const p = headPosition();
+  let x = p.x, z = p.z;
+  for (let i = 0; i < steps; i++) {
+    const nx = x + dx / steps;
+    if (!blocked(x, z, nx, z)) x = nx;           // axes are resolved separately so you slide along walls
+    const nz = z + dz / steps;
+    if (!blocked(x, z, x, nz)) z = nz;
+  }
+  rig.position.x += x - p.x;
+  rig.position.z += z - p.z;
+}
+
+/* ───────────── Desktop controls ───────────── */
+const view = { yaw: 0, pitch: 0, third: false, started: false };
+const keys = new Set();
+const velocity = new THREE.Vector2();
+const avatar = new THREE.Group();
+makeFigure(M.blue, avatar).rotation.y = Math.PI;
+avatar.visible = false;
+rig.add(avatar);
+const mouse = new THREE.Vector2();
+let drag = null;
+const canvas = renderer.domElement;
+const locked = () => document.pointerLockElement === canvas;
+
+function lockPointer() {
+  if (!canvas.requestPointerLock) { notify('Mouse capture unavailable — drag to look around'); return; }
+  try { canvas.requestPointerLock()?.catch?.(() => notify('Drag with the mouse to look around')); }
+  catch (e) { notify('Drag with the mouse to look around'); }
+}
+document.addEventListener('pointerlockerror', () => notify('Drag with the mouse to look around'));
+
+function look(dx, dy) {
+  view.yaw -= dx * 0.0023;
+  view.pitch = THREE.MathUtils.clamp(view.pitch - dy * 0.0023, -1.35, 1.35);
+}
+function pointerRay() {
+  mouse.set(0, 0);
+  if (!locked() && drag?.cursor) mouse.copy(drag.cursor);
+  else if (!locked() && lastCursor) mouse.copy(lastCursor);
+  raycaster.setFromCamera(mouse, camera);
+}
+function isPointerOnKioskUI() {
+  if (!kioskUiMesh) return false;
+  camera.updateWorldMatrix(true, false);
+  pointerRay();
+  return raycaster.intersectObject(kioskUiMesh, false).length > 0;
+}
+let lastCursor = null;
+const ndc = e => new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+
+canvas.addEventListener('pointerdown', e => {
+  if (!view.started || e.button !== 0) return;
+  drag = { x: e.clientX, y: e.clientY, moved: 0, cursor: ndc(e) };
+  if (!locked()) canvas.setPointerCapture?.(e.pointerId);
+});
+window.addEventListener('pointermove', e => {
+  if (!view.started) return;
+  if (locked()) { look(e.movementX, e.movementY); if (drag) drag.moved += Math.abs(e.movementX) + Math.abs(e.movementY); return; }
+  lastCursor = e.target === canvas ? ndc(e) : null;
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  drag.x = e.clientX; drag.y = e.clientY;
+  drag.moved += Math.abs(dx) + Math.abs(dy);
+  drag.cursor = ndc(e);
+  look(dx, dy);
+});
+window.addEventListener('pointerup', e => {
+  if (!drag || e.button !== 0) return;
+  if (drag.moved < 6) {
+    camera.updateWorldMatrix(true, false);
+    pointerRay();
+    if (isPointerOnKioskUI()) { drag = null; return; }
+    if (!activate(pick()) && !locked() && e.pointerType === 'mouse') lockPointer();
+  }
+  drag = null;
+});
+window.addEventListener('pointercancel', () => { drag = null; });
+
+const MOVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight'];
+window.addEventListener('keydown', e => {
+  if (!view.started) return;
+  if (MOVE_KEYS.includes(e.code)) { keys.add(e.code); e.preventDefault(); }
+  if (e.repeat) return;
+  if (e.code === 'KeyF' && !renderer.xr.isPresenting) {
+    view.third = !view.third;
+    avatar.visible = view.third;
+    notify(view.third ? 'Third-person view' : 'First-person view');
+  }
+  if (e.code === 'KeyM') setAudio(!audio.on);
+});
+window.addEventListener('keyup', e => keys.delete(e.code));
+window.addEventListener('blur', () => keys.clear());
+canvas.addEventListener('wheel', e => {
+  if (!view.started || renderer.xr.isPresenting) return;
+  e.preventDefault();
+  if (isPointerOnKioskUI() && kioskUiMain) {
+    kioskUiMain.scrollTop += e.deltaY;
+    refreshKioskTexture();
+    return;
+  }
+  camera.fov = THREE.MathUtils.clamp(camera.fov + Math.sign(e.deltaY) * 3, 35, 78);
+  camera.updateProjectionMatrix();
+}, { passive: false });
+
+const down = (...codes) => codes.some(c => keys.has(c)) ? 1 : 0;
+
+function updateCameraDesktop() {
+  rig.rotation.y = view.yaw;
+  camera.rotation.set(view.pitch, 0, 0);
+  if (!view.third) { camera.position.set(0, EYE, 0); return; }
+  // Pull the chase camera forward if a wall or pillar is in the way
+  const sin = Math.sin(view.yaw), cos = Math.cos(view.yaw);
+  let back = 0;
+  while (back < 2.6) {
+    const b = back + 0.1;
+    const x = rig.position.x + sin * b, z = rig.position.z + cos * b;
+    if (solids.some(s => s.h > 2 && !(s.isDoor && door.t > 0.85) && x > s.minX - 0.12 && x < s.maxX + 0.12 && z > s.minZ - 0.12 && z < s.maxZ + 0.12)) break;
+    back = b;
+  }
+  camera.position.set(0, EYE + 0.45, back);
+  camera.rotation.x = view.pitch - 0.12;
+}
+
+function updateDesktop(dt) {
+  const f = down('KeyW', 'ArrowUp') - down('KeyS', 'ArrowDown');
+  const r = down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft');
+  const speed = down('ShiftLeft', 'ShiftRight') ? 4.6 : 2.4;
+  const len = Math.hypot(f, r) || 1;
+  const sin = Math.sin(view.yaw), cos = Math.cos(view.yaw);
+  const tx = (-sin * f + cos * r) / len * speed, tz = (-cos * f - sin * r) / len * speed;
+  const k = 1 - Math.exp(-12 * dt);
+  velocity.x += (tx - velocity.x) * k;
+  velocity.y += (tz - velocity.y) * k;
+  updateCameraDesktop();
+  camera.updateWorldMatrix(true, false);
+  if (velocity.lengthSq() > 0.0004) movePlayer(velocity.x * dt, velocity.y * dt);
+  updateCameraDesktop();
+
+  if (!view.started) return;
+  camera.updateWorldMatrix(true, false);
+  pointerRay();
+  const hit = drag && drag.moved >= 6 ? null : pick();
+  const a = hit?.object.userData.action;
+  const usable = a && a.run ? hit.object : null;
+  setHover('mouse', usable);
+  $('dot').classList.toggle('hot', !!usable);
+  $('label').textContent = usable ? a.label() : '';
+  canvas.style.cursor = usable ? 'pointer' : 'grab';
+}
+
+/* ───────────── WebXR: controllers and hands ───────────── */
+const xrPointers = [];
+const kioskXRControllers = [];
+const controllerFactory = new XRControllerModelFactory();
+const handFactory = new XRHandModelFactory();
+const laserGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -1)]);
+const rotMatrix = new THREE.Matrix4();
+
+function xrRay(controller) {
+  controller.updateWorldMatrix(true, false);
+  rotMatrix.identity().extractRotation(controller.matrixWorld);
+  raycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld);
+  raycaster.ray.direction.set(0, 0, -1).applyMatrix4(rotMatrix);
+}
+// A pinch can raise both "select" and "pinchstart", so one press is counted once.
+function xrActivate(p) {
+  const now = performance.now();
+  if (now - p.lastPress < 400 || !p.controller.visible) return;
+  p.lastPress = now;
+  xrRay(p.controller);
+  const uiHit = kioskUiMesh ? raycaster.intersectObject(kioskUiMesh, false)[0] : null;
+  const worldHit = pick();
+  if (uiHit && (!worldHit || uiHit.distance < worldHit.distance)) return; // HTMLMesh handles this trigger.
+  if (activate(worldHit)) guide.visible = false;
+}
+for (let i = 0; i < 2; i++) {
+  const controller = renderer.xr.getController(i);
+  kioskXRControllers.push(controller);
+  const grip = renderer.xr.getControllerGrip(i);
+  const hand = renderer.xr.getHand(i);
+  const laser = new THREE.Line(laserGeo, new THREE.LineBasicMaterial({ color: 0x2f7fd0 }));
+  const tip = new THREE.Mesh(sphGeo(0.015, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffc247 }));
+  laser.visible = tip.visible = false;
+  controller.add(laser);
+  scene.add(tip);
+  const model = controllerFactory.createControllerModel(grip);
+  const fallback = new THREE.Mesh(boxGeo(0.035, 0.035, 0.11), M.grey);   // shown if the model cannot download
+  grip.add(model, fallback);
+  hand.add(handFactory.createHandModel(hand, 'spheres'));
+  rig.add(controller, grip, hand);
+
+  const p = { controller, laser, tip, model, fallback, lastPress: 0, connected: false };
+  xrPointers.push(p);
+  controller.addEventListener('connected', e => {
+    p.connected = true;
+    laser.visible = true;
+    if (e.data?.hand) notify('Hand tracking active: point and pinch');
+  });
+  controller.addEventListener('disconnected', () => {
+    p.connected = false;
+    laser.visible = tip.visible = false;
+    setHover('xr' + i, null);
+  });
+  controller.addEventListener('selectstart', () => xrActivate(p));
+  hand.addEventListener('pinchstart', () => xrActivate(p));
+}
+
+const guide = signPlane(1.15, 0.62, [
+  'VR CONTROLS', 'Left stick: walk · Right stick: turn 30°',
+  'Point + trigger, or pinch: select', 'Doors are behind you · Walking needs controllers',
+], '#14202c', '#ffffff');
+guide.material.fog = false;
+guide.visible = false;
+scene.add(guide);
+let guideUntil = 0, placeGuide = false, snapReady = true;
+const UP = new THREE.Vector3(0, 1, 0);
+const fwd = new THREE.Vector3();
+
+function snapTurn(angle) {
+  const head = camera.getWorldPosition(new THREE.Vector3());
+  const offset = rig.position.clone().sub(head).setY(0).applyAxisAngle(UP, angle);
+  rig.position.set(head.x + offset.x, 0, head.z + offset.z);   // turn about the head, not the room centre
+  rig.rotation.y += angle;
+  rig.updateMatrixWorld(true);
+}
+
+function updateXR(dt) {
+  rig.position.y = 0;
+  const session = renderer.xr.getSession();
+  const kioskUiFocused = xrPointers.some(p => p.uiHover);
+  for (const src of session?.inputSources || []) {
+    const pad = src.gamepad;
+    if (!pad || src.hand) continue;
+    const offset = pad.axes.length >= 4 ? 2 : 0;
+    const ax = pad.axes[offset] || 0, ay = pad.axes[offset + 1] || 0;
+    if (src.handedness === 'left' && Math.hypot(ax, ay) > 0.15) {
+      if (kioskUiFocused && kioskUiMain) {
+        kioskUiMain.scrollTop += ay * 720 * dt;
+        refreshKioskTexture();
+      } else {
+        camera.getWorldDirection(fwd).setY(0).normalize();
+        const speed = 2.0 * dt;
+        movePlayer((fwd.x * -ay - fwd.z * ax) * speed, (fwd.z * -ay + fwd.x * ax) * speed);
+      }
+    }
+    if (src.handedness === 'right') {
+      if (snapReady && Math.abs(ax) > 0.7) { snapTurn(-Math.sign(ax) * Math.PI / 6); snapReady = false; }
+      else if (Math.abs(ax) < 0.3) snapReady = true;
+    }
+  }
+  xrPointers.forEach((p, i) => {
+    p.fallback.visible = p.model.children.length === 0;
+    if (!p.connected || !p.controller.visible) { p.tip.visible = false; p.uiHover = false; setHover('xr' + i, null); return; }
+    xrRay(p.controller);
+    const uiHit = kioskUiMesh ? raycaster.intersectObject(kioskUiMesh, false)[0] : null;
+    const worldHit = pick();
+    const nearest = uiHit && (!worldHit || uiHit.distance < worldHit.distance) ? uiHit : worldHit;
+    p.uiHover = !!uiHit && nearest === uiHit;
+    setHover('xr' + i, worldHit && worldHit.object.userData.action.run && nearest === worldHit ? worldHit.object : null);
+    p.laser.scale.z = nearest ? nearest.distance : 4;
+    p.tip.visible = !!nearest;
+    if (nearest) p.tip.position.copy(nearest.point);
+  });
+  const now = performance.now();
+  if (placeGuide && camera.position.y > 0.3) {      // wait until head tracking has started
+    camera.getWorldDirection(fwd).setY(0).normalize();
+    camera.getWorldPosition(guide.position).addScaledVector(fwd, 1.5);
+    guide.position.y -= 0.15;
+    guide.rotation.y = Math.atan2(-fwd.x, -fwd.z);
+    guide.visible = true;
+    placeGuide = false;
+    guideUntil = now + 15000;
+  }
+  if (guide.visible && now > guideUntil) guide.visible = false;
+  if (vrToast.visible && now > vrToastUntil) vrToast.visible = false;
+}
+
+renderer.xr.addEventListener('sessionstart', () => {
+  beginExperience(false);
+  view.third = false;
+  avatar.visible = false;
+  keys.clear();
+  velocity.set(0, 0);
+  camera.position.set(0, 0, 0);
+  camera.rotation.set(0, 0, 0);
+  rig.position.y = 0;
+  rig.rotation.y = view.yaw;
+  placeGuide = true;
+  setHover('mouse', null);
+  if (document.pointerLockElement) document.exitPointerLock();
+  const features = renderer.xr.getSession()?.enabledFeatures;
+  if (features && !features.includes('hand-tracking')) notify('Hand tracking unavailable — please use controllers', 6000);
+});
+renderer.xr.addEventListener('sessionend', () => {
+  // Keep the player where the headset was standing, facing the same way
+  camera.getWorldDirection(fwd);
+  const head = camera.getWorldPosition(new THREE.Vector3());
+  rig.position.set(head.x, 0, head.z);
+  view.yaw = Math.atan2(-fwd.x, -fwd.z);
+  view.pitch = 0;
+  camera.fov = FOV;
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  guide.visible = vrToast.visible = false;
+  placeGuide = false;
+  xrPointers.forEach((p, i) => { p.tip.visible = false; setHover('xr' + i, null); });
+  updateCameraDesktop();
+});
+
+/* Enter VR button and clear fallback messages */
+$('vr-slot').appendChild(VRButton.createButton(renderer, { optionalFeatures: ['local-floor', 'hand-tracking'] }));
+$('vr-slot').addEventListener('click', () => { if (audio.on) startAudio(); });
+const vrStatus = msg => { $('status').textContent = msg; };
+try {
+  await loadKioskAssets();
+} catch (error) {
+  console.error('Kiosk integration failed:', error);
+  vrStatus('The lobby loaded, but the kiosk or touchscreen could not load. Check that the assets folder and kiosk-interface.html were deployed.');
+}
+window.addEventListener('unhandledrejection', e => {          // e.g. the headset refused the session
+  if (!['NotSupportedError', 'SecurityError', 'InvalidStateError', 'NotAllowedError'].includes(e.reason?.name)) return;
+  const msg = 'Could not start VR. Desktop-style exploration still works.';
+  vrStatus(msg);
+  notify(msg, 5000);
+});
+if (!window.isSecureContext) vrStatus('VR needs an HTTPS address. Desktop exploration works here.');
+else if (!navigator.xr) vrStatus('This browser has no WebXR, so VR is unavailable. Desktop exploration works. For VR, open this page in Meta Quest Browser.');
+else navigator.xr.isSessionSupported('immersive-vr')
+  .then(ok => vrStatus(ok ? 'VR headset support detected. Press Enter VR below.' : 'No VR headset detected. Desktop exploration works.'))
+  .catch(() => vrStatus('VR is blocked or unavailable here. Desktop exploration works.'));
+
+/* ───────────── Interface ───────────── */
+function beginExperience(capture) {
+  view.started = true;
+  $('overlay').style.display = 'none';
+  document.body.classList.add('playing');
+  if (audio.on) startAudio();
+  if (capture) lockPointer();
+}
+$('start').addEventListener('click', e => {
+  e.currentTarget.blur();
+  beginExperience(true);
+  notify('Click the doors, notices or the light switch on the pillar. Turn around for the entrance.', 6000);
+});
+$('audio1').addEventListener('click', () => setAudio(!audio.on));
+$('audio2').addEventListener('click', e => { setAudio(!audio.on); e.currentTarget.blur(); });
+$('menu').addEventListener('click', e => {
+  e.currentTarget.blur();
+  view.started = false;
+  keys.clear();
+  drag = null;
+  if (document.pointerLockElement) document.exitPointerLock();
+  $('overlay').style.display = 'flex';
+  $('start').textContent = 'Resume';
+  document.body.classList.remove('playing');
+});
+window.addEventListener('resize', () => {
+  if (renderer.xr.isPresenting) return;
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+/* ───────────── Main loop ───────────── */
+const clock = new THREE.Clock();
+function update(dt) {
+  updateDoors(dt);
+  if (renderer.xr.isPresenting) updateXR(dt);
+  else updateDesktop(dt);
+}
+renderer.setAnimationLoop(() => {
+  update(Math.min(clock.getDelta(), 0.05));
+  renderer.render(scene, camera);
+});
+
+window.__ready = true;
+$('start').disabled = false;
+$('start').textContent = 'Start / Explore';
+if (kioskUiMesh) $('status').textContent = 'Kiosk and live touchscreen loaded. Approach the kiosk and point at the screen to interact.';
+// Small hook for debugging from the browser console
+window.__app = { renderer, scene, camera, rig, view, door, board, light, solids, interactives, keys, update, movePlayer, pick, activate, raycaster, toggleDoors, selectNotice, toggleLights };
+</script>
+</body>
+</html>
