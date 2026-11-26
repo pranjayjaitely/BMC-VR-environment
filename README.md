@@ -1,90 +1,38 @@
-# BMC Housing Safety — Virtual Civic Environment
+# BMC Housing Safety — VR kiosk environment
 
-A walkable 3D municipal ward office lobby (Mumbai) for desktop browsers and Meta Quest Browser.
-Student project for ISDI Mumbai. **Not an official BMC website.** The notices are sample content.
+This is the **top-level Vercel deployment** for the BMC Housing Safety immersive kiosk prototype.
 
 ## Files
+- `index.html` — 3D municipal ward office environment, kiosk model loader, and WebXR controls.
+- `kiosk-interface.html` — the actual BMC Housing Safety website rendered on the physical kiosk touchscreen.
+- `assets/BMC_Safety_Kiosk_Assembly.obj` — Fusion 360 kiosk geometry.
+- `assets/BMC_Safety_Kiosk_Assembly.mtl` — kiosk material definitions.
+- `vercel.json` — Vercel static hosting settings.
 
-| File | Purpose |
-|---|---|
-| `index.html` | The whole application (HTML, CSS, JavaScript) |
-| `vercel.json` | Minimal Vercel settings |
-| `README.md` | This guide |
+## Run locally
+Serve this folder over HTTP (do not open `index.html` directly):
+```bash
+python -m http.server 8000
+``
+Then open `http://localhost:8000`.
 
-No npm, build step or backend. Three.js **0.170.0** loads from jsDelivr, so an internet connection is needed.
+Three.js and its addons are loaded from jsDelivr, so an internet connection is required.
 
-## Run locally (optional)
+## Deploy
+The Vercel project must use:
+- Root Directory: `./` (repository root)
+- Framework Preset: Other
+- Build Command: empty
+- Output Directory: empty (or `.` if Vercel requires a value)
 
-In this folder run `python -m http.server 8000`, then open `http://localhost:8000`.
+The entry page is the repository-root `index.html`. Do not set Vercel's Root Directory to `BMC_VR_Kiosk_Integrated`.
 
-## Upload to GitHub
+## Controls
+Desktop: WASD / arrows to walk, mouse to look, click to interact.
+Meta Quest: open the HTTPS deployment in Quest Browser, choose Enter VR, use the left stick to walk, right stick to snap-turn, and point + trigger to interact with the touchscreen.
 
-1. Sign in at https://github.com and choose **New repository**.
-2. Name it `bmc-vr-environment`, choose Public or Private, and create it.
-3. On the empty repository page click **uploading an existing file**.
-4. Drag in `index.html`, `README.md` and `vercel.json` (the files themselves, not the folder, so `index.html` is at the top level).
-5. Click **Commit changes**.
-
-## Deploy on Vercel
-
-1. Sign in at https://vercel.com with **Continue with GitHub**.
-2. Click **Add New… → Project** and **Import** `bmc-vr-environment`. If it is not listed, adjust the GitHub app permissions to allow that repository.
-3. Set **Framework Preset** to **Other**. Leave Build Command and Output Directory empty, and Root Directory as `./`.
-4. Click **Deploy**.
-5. Open the project's main (production) domain, e.g. `https://your-project.vercel.app`. Use this link on the Quest; preview links may ask for a Vercel login.
-
-To update later, upload the new `index.html` to GitHub; Vercel redeploys automatically.
-
-## Desktop controls
-
-| Action | Control |
-|---|---|
-| Start | **Start / Explore** |
-| Walk | W A S D or arrow keys |
-| Move faster | Shift |
-| Look | Mouse (Esc releases the cursor; click-and-drag also works) |
-| Interact | Left-click |
-| Zoom | Scroll wheel |
-| First / third person | F |
-| Audio on / off | M, or the Audio button |
-
-## Meta Quest controls
-
-Open the Vercel HTTPS address in Meta Quest Browser and press **Enter VR**.
-
-| Action | Control |
-|---|---|
-| Walk | Left thumbstick (relative to where you look) |
-| Turn 30° | Right thumbstick left / right |
-| Interact | Point the laser, pull the index trigger |
-| Hand tracking | Point, then pinch thumb and index finger |
-
-For hands, enable hand tracking in the headset settings and put the controllers down.
-Hands can activate objects but cannot walk with a stick; use controllers for walking.
-Set audio on or off before entering VR. Use a clear play space.
-
-## The three interactions
-
-1. **Entrance doors** (behind you at the start): select a door panel to open or close. When open you can step onto the porch.
-2. **Notice board** (left wall): select a notice to read it; select **Close** or the same notice to dismiss it.
-3. **Light switch** (front-right pillar): toggles day and evening lighting.
+## Known limitation
+The website's embedded external map iframe cannot be painted into the in-world HTML mesh; the kiosk screen displays an explicit map fallback instead. The prototype does not connect to BMC systems or create real service requests.
 
 ## Testing status
-
-Checked: JavaScript syntax, a single pinned Three.js version, and application logic (movement, collisions,
-interactions, simulated VR input) in headless Chromium using a **stand-in for Three.js**.
-
-**Not yet checked:** real Three.js loading and rendering, visual appearance, frame rate, audio by ear,
-and anything on a physical headset.
-
-### Check after deploying
-
-- [ ] Page loads and Start works; no errors in the browser console
-- [ ] Lighting, shadows and signs look right
-- [ ] Walk into walls, pillars, benches and counter
-- [ ] Doors, all six notices, Close and the light switch respond
-- [ ] Audio plays and the toggle works
-- [ ] Quest: Enter VR, correct floor height, both thumbsticks, trigger, pinch
-- [ ] Quest: movement feels smooth and comfortable
-
-Controller models are downloaded by Three.js from jsDelivr; a simple placeholder shows if that fails.
+The integration code and static file paths are deployed as a static site. It still requires real browser visual testing and Meta Quest hardware testing. Do not treat it as headset-verified until those checks have been performed.

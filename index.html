@@ -38,6 +38,59 @@
   #corner { top:12px; right:12px; }
   #corner button { border:0; border-radius:7px; padding:7px 12px; background:rgba(255,255,255,.85); font-size:13px; }
 </style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<style id="kiosk-ui-scoped-css">
+
+#kiosk-ui-root{--b:#1769aa;--ink:#1b2c3d;--muted:#617487;--bg:#f3f6f9;--card:#fff;--line:#dce4ec;--soft:#eaf2fa;--red:#bd3038;--redbg:#fff0f0;--shadow:0 9px 26px #163c5b12}#kiosk-ui-root *{box-sizing:border-box}#kiosk-ui-root{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans","Noto Sans Devanagari",sans-serif}#kiosk-ui-root button,#kiosk-ui-root input,#kiosk-ui-root textarea,#kiosk-ui-root select{font:inherit}#kiosk-ui-root button{cursor:pointer}#kiosk-ui-root .top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px max(16px,calc((100vw - 1160px)/2));display:flex;justify-content:space-between;align-items:center}#kiosk-ui-root .brand{font-weight:700;color:var(--b);font-size:13px}#kiosk-ui-root .brand i{display:inline-grid;place-items:center;background:var(--b);color:white;border-radius:10px;width:34px;height:34px;font-style:normal;margin-right:8px}#kiosk-ui-root .top button,#kiosk-ui-root .top select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}#kiosk-ui-root main{max-width:1160px;margin:auto;padding:24px 18px 55px}#kiosk-ui-root .screen{display:none}#kiosk-ui-root .screen.active{display:block}#kiosk-ui-root .card{background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);padding:18px}#kiosk-ui-root .btn{border:0;border-radius:9px;padding:11px 15px;font-size:13px;font-weight:700}#kiosk-ui-root .primary{background:var(--b);color:#fff}#kiosk-ui-root .secondary{background:var(--soft);color:var(--b);border:1px solid #d1e1ef}#kiosk-ui-root .outline{background:var(--card);border:1px solid var(--line);color:var(--ink)}#kiosk-ui-root .danger{background:var(--red);color:white}#kiosk-ui-root .dangerline{background:#fff;color:var(--red);border:1px solid #e4b4b8}#kiosk-ui-root .hero{background:linear-gradient(115deg,#104e80,#1769aa 70%,#3188d1);color:white;padding:32px;border-radius:19px}#kiosk-ui-root .hero h1{font-size:clamp(27px,4vw,39px);margin:10px 0;max-width:700px}#kiosk-ui-root .hero p{max-width:680px;line-height:1.6;color:#e5f2fc;font-size:14px}#kiosk-ui-root .section{margin-top:27px}#kiosk-ui-root .head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:13px}#kiosk-ui-root .head h2{font-size:21px;margin:0}#kiosk-ui-root .head p{font-size:13px;color:var(--muted);margin:5px 0 0}#kiosk-ui-root .classes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}#kiosk-ui-root .class{border-left:4px solid var(--tone);min-height:155px}#kiosk-ui-root .class strong{font-size:22px;color:var(--tone)}#kiosk-ui-root .class h3{font-size:13px;margin:12px 0 6px}#kiosk-ui-root .class p{font-size:12px;line-height:1.5;color:var(--muted);margin:0}#kiosk-ui-root .notice{background:#fff8e8;border:1px solid #ead9b4;color:#72551d;padding:13px;border-radius:11px;font-size:12px;line-height:1.55;margin-top:13px}#kiosk-ui-root .searchline{display:flex;gap:8px}#kiosk-ui-root .searchline input,#kiosk-ui-root .field input,#kiosk-ui-root .field textarea,#kiosk-ui-root .trackline input{flex:1;min-width:0;padding:13px;border:1px solid #cbd7e2;border-radius:9px;background:var(--card);color:var(--ink)}#kiosk-ui-root .mic{border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--b);width:48px;font-size:18px}#kiosk-ui-root .hint{font-size:11px;color:var(--muted);margin-top:8px}#kiosk-ui-root .voice{display:none;background:var(--soft);color:var(--b);border-radius:8px;padding:10px;margin-top:9px;font-size:12px}#kiosk-ui-root .voice.show{display:block}#kiosk-ui-root .filters{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}#kiosk-ui-root .pill{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:8px 12px;font-size:11px;color:var(--muted)}#kiosk-ui-root .pill.active{background:var(--soft);border-color:#aac9e1;color:var(--b);font-weight:700}#kiosk-ui-root .maprow{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}#kiosk-ui-root .map{width:100%;height:290px;border:0;border-radius:10px}#kiosk-ui-root .smalltxt{font-size:12px;line-height:1.6;color:var(--muted)}#kiosk-ui-root .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#kiosk-ui-root .building h3{font-size:14px;margin:0 0 6px}#kiosk-ui-root .building p{font-size:11px;line-height:1.5;color:var(--muted);margin:0 0 12px}#kiosk-ui-root .badge{font-size:10px;background:#fde8e9;color:#a42a31;padding:5px 8px;border-radius:20px;font-weight:700}#kiosk-ui-root .buildingfoot{display:flex;justify-content:space-between;align-items:center;gap:8px}#kiosk-ui-root .empty{grid-column:1/-1;text-align:center;padding:22px;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}#kiosk-ui-root .error{background:var(--redbg);border:1px solid #e4aeb3;border-radius:13px;padding:17px;margin-top:13px}#kiosk-ui-root .error h3{color:#a51f2a;margin:0 0 5px}#kiosk-ui-root .error p{font-size:12px;line-height:1.55;color:#81444a}#kiosk-ui-root .erroractions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:13px}#kiosk-ui-root .overviewgrid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px;margin-top:14px}#kiosk-ui-root .inner{border:1px solid var(--line);border-radius:11px;padding:15px}#kiosk-ui-root .inner h3{font-size:14px;margin:0 0 8px}#kiosk-ui-root .inner p{font-size:12px;line-height:1.6;color:var(--muted)}#kiosk-ui-root .actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}#kiosk-ui-root .field{display:flex;flex-direction:column;gap:5px}#kiosk-ui-root .field label{font-size:11px;color:var(--muted);font-weight:700}#kiosk-ui-root .field textarea{min-height:75px}#kiosk-ui-root .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}#kiosk-ui-root .full{grid-column:1/-1}#kiosk-ui-root .trackline{display:flex;gap:8px}#kiosk-ui-root .success{background:#eaf7f0;border:1px solid #b5dfc9;color:#185b42;padding:15px;border-radius:10px}#kiosk-ui-root .timeline{border-left:2px solid var(--line);padding-left:15px;margin:15px 0}#kiosk-ui-root .event{margin:0 0 13px;font-size:12px}#kiosk-ui-root .event small{display:block;color:var(--muted);margin-top:3px}#kiosk-ui-root .helpgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#kiosk-ui-root .helpgrid p{font-size:12px;color:var(--muted);line-height:1.5}#kiosk-ui-root .langwrap{min-height:75vh;display:grid;place-items:center}#kiosk-ui-root .langbox{max-width:460px;width:100%;text-align:center;padding:30px}#kiosk-ui-root .langs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0}#kiosk-ui-root .langs button{padding:13px;border:1px solid var(--line);border-radius:9px;background:var(--card)}#kiosk-ui-root .langs .sel{border:2px solid var(--b);background:var(--soft);color:var(--b);font-weight:700}#kiosk-ui-root .keyboard{display:none;position:fixed;bottom:0;left:0;right:0;z-index:9;background:#e7edf3;padding:10px}#kiosk-ui-root .keyboard.show{display:block}#kiosk-ui-root .keys{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-width:750px;margin:auto}#kiosk-ui-root .keys button{padding:10px 2px;border:1px solid #c8d4df;border-radius:6px;background:white}#kiosk-ui-root .footer{border-top:1px solid var(--line);background:var(--card);padding:18px;text-align:center;color:var(--muted);font-size:11px}#kiosk-ui-root.night{--ink:#e5edf5;--muted:#aab9c8;--bg:#142130;--card:#1b2b3b;--line:#35485a;--soft:#253c52}#kiosk-ui-root.night .notice{background:#3a301c;color:#f0d99d}#kiosk-ui-root.night .error{background:#3d2429}#kiosk-ui-root.night .searchline input,#kiosk-ui-root.night .field input,#kiosk-ui-root.night .field textarea,#kiosk-ui-root.night .trackline input{background:#142130;color:#e5edf5;border-color:#405366}@media(max-width:800px){#kiosk-ui-root .classes{grid-template-columns:repeat(2,1fr)}#kiosk-ui-root .grid{grid-template-columns:repeat(2,1fr)}#kiosk-ui-root .overviewgrid,#kiosk-ui-root .maprow{grid-template-columns:1fr}#kiosk-ui-root .erroractions{grid-template-columns:repeat(2,1fr)}}@media(max-width:540px){#kiosk-ui-root main{padding:15px 12px 45px}#kiosk-ui-root .top{padding:10px 12px}#kiosk-ui-root .classes{gap:8px}#kiosk-ui-root .class{padding:13px;min-height:170px}#kiosk-ui-root .grid{grid-template-columns:1fr}#kiosk-ui-root .searchline{flex-wrap:wrap}#kiosk-ui-root .searchline input{flex:1 1 calc(100% - 58px)}#kiosk-ui-root .searchline .primary{width:100%}#kiosk-ui-root .formgrid{grid-template-columns:1fr}#kiosk-ui-root .full{grid-column:auto}#kiosk-ui-root .langs{grid-template-columns:1fr}#kiosk-ui-root .helpgrid{grid-template-columns:1fr}#kiosk-ui-root .head{align-items:flex-start;flex-direction:column}#kiosk-ui-root .keys{grid-template-columns:repeat(7,1fr)}}
+
+/* Multi-screen kiosk navigation */
+#kiosk-ui-root .top{position:sticky}#kiosk-ui-root .top .topactions{display:flex;align-items:center;gap:8px}#kiosk-ui-root .top .brand{display:flex;align-items:center;gap:8px}#kiosk-ui-root .top .brand i{flex:0 0 34px}#kiosk-ui-root .top .speaker{font-size:18px;min-width:42px}#kiosk-ui-root .top #toplang{display:none}
+#kiosk-ui-root .screen{min-height:calc(100vh - 118px)}#kiosk-ui-root main{padding-top:22px;padding-bottom:24px}#kiosk-ui-root .page-nav{display:flex;justify-content:space-between;align-items:center;margin-top:20px}#kiosk-ui-root .page-nav .btn{min-width:130px}#kiosk-ui-root .backtop{margin-right:12px}#kiosk-ui-root .screen-title{display:flex;align-items:center;gap:10px}#kiosk-ui-root .langwrap{min-height:calc(100vh - 170px);display:block}#kiosk-ui-root .langlayout{display:grid;grid-template-columns:1.05fr .95fr;min-height:590px;overflow:hidden;padding:0}#kiosk-ui-root .langphoto{width:100%;height:100%;min-height:590px;object-fit:cover}#kiosk-ui-root .langpanel{padding:44px 38px;display:flex;flex-direction:column;justify-content:center}#kiosk-ui-root .langpanel h1{font-size:30px;margin:8px 0}#kiosk-ui-root .langpanel .langs{grid-template-columns:1fr}#kiosk-ui-root .langpanel .langs button{padding:16px;text-align:left;font-size:16px}#kiosk-ui-root .langtag{color:var(--b);font-size:12px;font-weight:700;letter-spacing:1.5px}#kiosk-ui-root .page-intro{margin:0 0 20px}#kiosk-ui-root .page-intro h1{font-size:28px;margin:0 0 7px}#kiosk-ui-root .page-intro p{color:var(--muted);font-size:13px;margin:0}#kiosk-ui-root .search-suggestions{display:none;border:1px solid var(--line);border-radius:10px;margin-top:8px;background:var(--card);overflow:hidden}#kiosk-ui-root .search-suggestions.show{display:block}#kiosk-ui-root .suggestion{display:flex;width:100%;padding:11px 13px;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);justify-content:space-between;gap:12px}#kiosk-ui-root .suggestion:last-child{border-bottom:0}#kiosk-ui-root .suggestion small{color:var(--muted)}#kiosk-ui-root .buildingphoto{width:100%;height:230px;object-fit:cover;border-radius:10px}#kiosk-ui-root .overviewgrid{grid-template-columns:1.2fr .8fr}#kiosk-ui-root .map-preview{height:190px}#kiosk-ui-root .map-preview-wrap{position:relative}#kiosk-ui-root .map-overlay{position:absolute;right:12px;bottom:12px;border:0;border-radius:9px;background:var(--b);color:#fff;padding:10px 14px;font-weight:700;box-shadow:0 4px 14px #1236}#kiosk-ui-root .search-page-bottom{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}#kiosk-ui-root .kb-note{font-size:11px;text-align:center;color:#536579;margin:0 0 7px}#kiosk-ui-root .screen .section{margin-top:0}#kiosk-ui-root .screen .hero{margin-bottom:18px}#kiosk-ui-root .awareness-note{margin-top:14px}#kiosk-ui-root.night .langpanel{background:var(--card)}
+@media(max-width:760px){#kiosk-ui-root .langlayout{grid-template-columns:1fr}#kiosk-ui-root .langphoto{height:220px;min-height:220px}#kiosk-ui-root .langpanel{padding:24px}#kiosk-ui-root .langpanel .langs{grid-template-columns:1fr}#kiosk-ui-root .page-nav .btn{min-width:100px}#kiosk-ui-root .overviewgrid{grid-template-columns:1fr}}
+
+/* Landscape kiosk layout */
+#kiosk-ui-root,#kiosk-ui-root{min-height:100%;}#kiosk-ui-root{overflow-x:hidden}#kiosk-ui-root .top{padding:10px 2.2vw}#kiosk-ui-root .brand{font-size:15px}#kiosk-ui-root main{width:100%;max-width:none;margin:0;padding:18px 2.2vw 22px}#kiosk-ui-root .screen{min-height:calc(100vh - 118px)}#kiosk-ui-root .screen.active{animation:screenIn .18s ease-out}@keyframes screenIn{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:none}}
+#kiosk-ui-root #overview .card{padding:18px 22px}#kiosk-ui-root .overview-top{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,.85fr);gap:22px;align-items:start}#kiosk-ui-root .overview-photo{width:100%;height:clamp(250px,37vh,390px);object-fit:cover;border-radius:13px;border:1px solid var(--line)}#kiosk-ui-root .overview-main h2{font-size:clamp(24px,2.1vw,34px);margin:0 0 5px}#kiosk-ui-root .overview-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}#kiosk-ui-root .metric{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px}#kiosk-ui-root .metric small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}#kiosk-ui-root .metric strong{font-size:17px}#kiosk-ui-root .overview-details{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;margin-top:12px}#kiosk-ui-root .detail-panel{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:14px}#kiosk-ui-root .detail-panel h3{margin:0 0 9px;font-size:14px}#kiosk-ui-root .detail-panel p{font-size:12px;line-height:1.5;margin:5px 0;color:var(--muted)}#kiosk-ui-root .detail-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#kiosk-ui-root .detail-item{padding:9px;border-radius:8px;background:var(--bg);font-size:12px}#kiosk-ui-root .detail-item b{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-bottom:4px}#kiosk-ui-root .share-modal{display:none;position:fixed;inset:0;z-index:30;background:#0b1c2b99;place-items:center;padding:20px}#kiosk-ui-root .share-modal.show{display:grid}#kiosk-ui-root .share-dialog{width:min(460px,100%);background:var(--card);color:var(--ink);padding:24px;border-radius:16px;box-shadow:0 20px 70px #0004}#kiosk-ui-root .share-dialog h2{margin:0 0 7px}#kiosk-ui-root .share-dialog input{width:100%;padding:13px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);margin:10px 0}#kiosk-ui-root .share-status{font-size:12px;line-height:1.5;color:var(--muted);margin:7px 0 12px}#kiosk-ui-root .share-confirm{display:none;margin-top:12px}#kiosk-ui-root .share-confirm.show{display:block}#kiosk-ui-root .share-success{background:#eaf7f0;border:1px solid #b5dfc9;color:#185b42;padding:12px;border-radius:9px;font-size:13px}#kiosk-ui-root .share-demo{font-size:11px;color:var(--muted);margin-top:8px}
+@media(min-width:1100px){#kiosk-ui-root .langlayout{min-height:calc(100vh - 180px)}#kiosk-ui-root .langphoto{min-height:calc(100vh - 180px)}#kiosk-ui-root .langpanel{padding:3vw}#kiosk-ui-root .classes .class{min-height:190px}}
+@media(max-width:900px){#kiosk-ui-root .overview-top{grid-template-columns:1fr}#kiosk-ui-root .overview-photo{height:260px}#kiosk-ui-root .overview-meta{grid-template-columns:repeat(2,1fr)}#kiosk-ui-root .overview-details{grid-template-columns:1fr}}
+@media print{#kiosk-ui-root .top,#kiosk-ui-root .actions,#kiosk-ui-root .page-nav,#kiosk-ui-root .footer{display:none!important}#kiosk-ui-root main{padding:0}#kiosk-ui-root .screen{display:none!important}#kiosk-ui-root #overview{display:block!important}}
+
+/* Fixed 16:9 viewport for the physical kiosk touchscreen. */
+#kiosk-ui-root {
+  position: fixed !important; left: -12000px !important; top: 0 !important;
+  width: 1024px !important; height: 576px !important; min-width: 1024px !important;
+  min-height: 576px !important; max-width: none !important; max-height: 576px !important;
+  display: block !important; overflow: hidden !important; z-index: -1 !important;
+  box-sizing: border-box !important; background: #f3f6f9; color: #1b2c3d;
+}
+#kiosk-ui-root * { box-sizing: border-box; }
+#kiosk-ui-root .top {
+  position: absolute !important; inset: 0 0 auto 0 !important; height: 58px !important;
+  padding: 8px 22px !important; z-index: 5 !important;
+}
+#kiosk-ui-root main {
+  position: absolute !important; top: 58px !important; bottom: 0 !important;
+  left: 0 !important; right: 0 !important; width: 100% !important; max-width: none !important;
+  margin: 0 !important; padding: 12px 22px 18px !important;
+  overflow-x: hidden !important; overflow-y: auto !important;
+}
+#kiosk-ui-root .footer { display: none !important; }
+#kiosk-ui-root .keyboard, #kiosk-ui-root .share-modal { position: absolute !important; }
+#kiosk-ui-root .screen { min-height: 0 !important; }
+#kiosk-ui-root .langwrap, #kiosk-ui-root .langlayout { min-height: 0 !important; }
+#kiosk-ui-root .langphoto { min-height: 170px !important; height: 170px !important; }
+#kiosk-ui-root .vr-map-fallback {
+  width: 100%; min-height: 190px; height: 190px; border: 1px solid #cbd7e2;
+  border-radius: 10px; padding: 22px; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; gap: 10px; text-align: center;
+  color: #24405b; background: linear-gradient(135deg, #e8f0f7, #d6e4ef);
+}
+#kiosk-ui-root .vr-map-fallback strong { font-size: 17px; letter-spacing: .04em; }
+#kiosk-ui-root .vr-map-fallback span { max-width: 620px; font-size: 13px; line-height: 1.5; }
+
+</style>
 </head>
 <body>
 
@@ -112,6 +165,10 @@ import { VRButton } from 'three/addons/webxr/VRButton.js';
 import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
 import { XRHandModelFactory } from 'three/addons/webxr/XRHandModelFactory.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { HTMLMesh } from 'three/addons/interactive/HTMLMesh.js';
+import { InteractiveGroup } from 'three/addons/interactive/InteractiveGroup.js';
 
 const $ = id => document.getElementById(id);
 const EYE = 1.6, RADIUS = 0.3, FOV = 70;
@@ -176,6 +233,10 @@ const cylGeo = (rt, rb, h, s = 12) => cached(`c${rt},${rb},${h},${s}`, () => new
 const sphGeo = (r, w = 10, h = 8) => cached(`s${r},${w},${h}`, () => new THREE.SphereGeometry(r, w, h));
 
 const staticRoot = new THREE.Group();   // merged by material after construction
+
+// Physical kiosk and its live, interactive website touchscreen.
+let kioskRoot = null, kioskUiRoot = null, kioskUiMesh = null, kioskUiMain = null, kioskInteractive = null;
+let kioskTextureRefreshQueued = false;
 
 function mesh(geo, mat, x, y, z, parent = staticRoot, cast = false, receive = false) {
   const m = new THREE.Mesh(geo, mat);
@@ -672,6 +733,146 @@ buildNoticeBoard();
 buildSwitch(4.2, 1.5 + 0.275);
 mergeStatic();
 
+/* ───────────── Physical kiosk + live touchscreen ───────────── */
+function refreshKioskTexture() {
+  if (!kioskUiMesh || kioskTextureRefreshQueued) return;
+  kioskTextureRefreshQueued = true;
+  requestAnimationFrame(() => {
+    kioskTextureRefreshQueued = false;
+    const texture = kioskUiMesh?.material?.map;
+    if (texture && typeof texture.update === 'function') texture.update();
+    else if (texture) texture.needsUpdate = true;
+  });
+}
+
+async function mountKioskInterface() {
+  const response = await fetch('./kiosk-interface.html', { cache: 'no-store' });
+  if (!response.ok) throw new Error(`Could not load kiosk-interface.html (HTTP ${response.status})`);
+  const source = await response.text();
+  const parsed = new DOMParser().parseFromString(source, 'text/html');
+  const root = document.createElement('div');
+  root.id = 'kiosk-ui-root';
+
+  // Adopt the original website body nodes into this document so HTMLMesh can paint them
+  // and the original website's document.getElementById/querySelector handlers keep working.
+  for (const node of [...parsed.body.childNodes]) {
+    if (node.nodeType === Node.ELEMENT_NODE && node.tagName === 'SCRIPT') continue;
+    root.appendChild(document.importNode(node, true));
+  }
+  document.body.appendChild(root);
+  kioskUiRoot = root;
+  kioskUiMain = root.querySelector('main');
+
+  // HTMLMesh paints DOM but cannot paint a nested external map iframe. Replace only those
+  // iframes with a truthful local fallback; don't invent a map or building locations.
+  root.querySelectorAll('iframe').forEach((frame, index) => {
+    const fallback = document.createElement('div');
+    fallback.className = 'vr-map-fallback ' + (index === 0 ? 'map-preview' : 'map');
+    fallback.innerHTML = '<strong>MUMBAI MAP PREVIEW</strong><span>The embedded live map is not rendered on this 3D touchscreen. Use Browse Buildings to open verified records. No building pins are fabricated.</span>';
+    frame.replaceWith(fallback);
+  });
+
+  let websiteScript = parsed.body.querySelector('script')?.textContent || '';
+  // Keep the website's night mode scoped to the touchscreen rather than the outer environment.
+  websiteScript = websiteScript.replace(
+    "document.body.classList.toggle('night')",
+    "document.getElementById('kiosk-ui-root').classList.toggle('night')"
+  );
+  const runner = document.createElement('script');
+  runner.textContent = websiteScript;
+  document.body.appendChild(runner);
+  runner.remove();
+
+  // Three.js HTMLMesh synthesizes mouse events for the UI. Explicitly focus all
+  // editable inputs and textareas so the site's own focusin/on-screen-keyboard
+  // logic also works for VR fields (including tel inputs and textareas).
+  root.querySelectorAll('input:not([type="file"]):not([readonly]), textarea').forEach(field => {
+    field.addEventListener('click', () => field.focus());
+  });
+
+  root.addEventListener('input', refreshKioskTexture, true);
+  root.addEventListener('change', refreshKioskTexture, true);
+  root.addEventListener('click', () => setTimeout(refreshKioskTexture, 20), true);
+  root.addEventListener('scroll', refreshKioskTexture, true);
+
+  // Allow font/layout calculation to settle before HTMLMesh snapshots the DOM.
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  return root;
+}
+
+async function loadKioskAssets() {
+  await mountKioskInterface();
+
+  const mtlLoader = new MTLLoader();
+  mtlLoader.setPath('./assets/');
+  const materials = await mtlLoader.loadAsync('BMC_Safety_Kiosk_Assembly.mtl');
+  materials.preload();
+
+  const objLoader = new OBJLoader();
+  objLoader.setMaterials(materials);
+  objLoader.setPath('./assets/');
+  const model = await objLoader.loadAsync('BMC_Safety_Kiosk_Assembly.obj');
+
+  // The uploaded Fusion OBJ is Z-up and uses centimetre-sized coordinates. Convert to
+  // Three.js Y-up metres without altering the model's proportions.
+  kioskRoot = new THREE.Group();
+  kioskRoot.name = 'BMC Housing Safety Kiosk';
+  kioskRoot.position.set(2.5, 0, 0.2);
+  kioskRoot.rotation.x = -Math.PI / 2;
+  kioskRoot.scale.setScalar(0.01);
+  scene.add(kioskRoot);
+
+  model.name = 'BMC_Safety_Kiosk_Assembly';
+  model.traverse(object => {
+    if (!object.isMesh) return;
+    object.castShadow = true;
+    object.receiveShadow = true;
+    if (object.material) {
+      const mats = Array.isArray(object.material) ? object.material : [object.material];
+      mats.forEach(material => { material.side = THREE.DoubleSide; });
+    }
+  });
+  kioskRoot.add(model);
+  kioskRoot.updateMatrixWorld(true);
+
+  // Derive the collision footprint from the actual imported mesh bounds.
+  const modelBounds = new THREE.Box3().setFromObject(model);
+  const modelSize = modelBounds.getSize(new THREE.Vector3());
+  const modelCenter = modelBounds.getCenter(new THREE.Vector3());
+  const kioskBlock = solid(modelCenter.x, modelCenter.z, modelSize.x + 0.12, modelSize.z + 0.12, modelSize.y + 0.05);
+  kioskBlock.isKiosk = true;
+
+  // The Active_Area_Cover_Glass vertices form a 16:9 slab (47.5967 × 26.7732 cm),
+  // tilted 20° back. Its fitted centre is (0, -16.58749, 117.47667) cm and its
+  // front face is 3 mm along the outward normal. Place the UI another 2.5 mm forward.
+  kioskInteractive = new InteractiveGroup();
+  kioskRoot.add(kioskInteractive);
+  kioskInteractive.listenToPointerEvents(renderer, camera);
+
+  kioskUiMesh = new HTMLMesh(kioskUiRoot);
+  kioskUiMesh.name = 'Live BMC Housing Safety touchscreen';
+  kioskUiMesh.position.set(0, -17.104321, 117.664778);
+  kioskUiMesh.rotation.x = THREE.MathUtils.degToRad(70);
+  // HTMLMesh uses a 1.024 × 0.576 m plane for the 1024 × 576 px DOM surface.
+  // Parent scale 0.01 converts the OBJ's centimetre coordinate space to metres.
+  kioskUiMesh.scale.setScalar(46.48119);
+  kioskUiMesh.material.side = THREE.DoubleSide;
+  kioskUiMesh.material.depthWrite = false;
+  kioskUiMesh.material.polygonOffset = true;
+  kioskUiMesh.material.polygonOffsetFactor = -2;
+  kioskUiMesh.material.polygonOffsetUnits = -2;
+  kioskUiMesh.renderOrder = 3;
+  kioskInteractive.add(kioskUiMesh);
+
+  // Register the two existing VR controllers with the touchscreen interaction group.
+  for (const controller of kioskXRControllers) kioskInteractive.listenToXRControllerEvents(controller);
+
+  renderer.shadowMap.needsUpdate = true;
+  refreshKioskTexture();
+  window.__kiosk = { root: kioskRoot, model, screen: kioskUiMesh, ui: kioskUiRoot, bounds: modelBounds };
+  console.info('Kiosk model and live website touchscreen loaded.', { sizeMetres: modelSize.toArray(), screen: [0.4759674, 0.2677317] });
+}
+
 /* ───────────── Audio (generated with Web Audio, no files) ───────────── */
 const audio = { on: true, ctx: null, master: null };
 function startAudio() {
@@ -849,6 +1050,12 @@ function pointerRay() {
   else if (!locked() && lastCursor) mouse.copy(lastCursor);
   raycaster.setFromCamera(mouse, camera);
 }
+function isPointerOnKioskUI() {
+  if (!kioskUiMesh) return false;
+  camera.updateWorldMatrix(true, false);
+  pointerRay();
+  return raycaster.intersectObject(kioskUiMesh, false).length > 0;
+}
 let lastCursor = null;
 const ndc = e => new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
 
@@ -873,6 +1080,7 @@ window.addEventListener('pointerup', e => {
   if (drag.moved < 6) {
     camera.updateWorldMatrix(true, false);
     pointerRay();
+    if (isPointerOnKioskUI()) { drag = null; return; }
     if (!activate(pick()) && !locked() && e.pointerType === 'mouse') lockPointer();
   }
   drag = null;
@@ -896,6 +1104,11 @@ window.addEventListener('blur', () => keys.clear());
 canvas.addEventListener('wheel', e => {
   if (!view.started || renderer.xr.isPresenting) return;
   e.preventDefault();
+  if (isPointerOnKioskUI() && kioskUiMain) {
+    kioskUiMain.scrollTop += e.deltaY;
+    refreshKioskTexture();
+    return;
+  }
   camera.fov = THREE.MathUtils.clamp(camera.fov + Math.sign(e.deltaY) * 3, 35, 78);
   camera.updateProjectionMatrix();
 }, { passive: false });
@@ -948,6 +1161,7 @@ function updateDesktop(dt) {
 
 /* ───────────── WebXR: controllers and hands ───────────── */
 const xrPointers = [];
+const kioskXRControllers = [];
 const controllerFactory = new XRControllerModelFactory();
 const handFactory = new XRHandModelFactory();
 const laserGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -1)]);
@@ -965,10 +1179,14 @@ function xrActivate(p) {
   if (now - p.lastPress < 400 || !p.controller.visible) return;
   p.lastPress = now;
   xrRay(p.controller);
-  if (activate(pick())) guide.visible = false;
+  const uiHit = kioskUiMesh ? raycaster.intersectObject(kioskUiMesh, false)[0] : null;
+  const worldHit = pick();
+  if (uiHit && (!worldHit || uiHit.distance < worldHit.distance)) return; // HTMLMesh handles this trigger.
+  if (activate(worldHit)) guide.visible = false;
 }
 for (let i = 0; i < 2; i++) {
   const controller = renderer.xr.getController(i);
+  kioskXRControllers.push(controller);
   const grip = renderer.xr.getControllerGrip(i);
   const hand = renderer.xr.getHand(i);
   const laser = new THREE.Line(laserGeo, new THREE.LineBasicMaterial({ color: 0x2f7fd0 }));
@@ -1020,15 +1238,21 @@ function snapTurn(angle) {
 function updateXR(dt) {
   rig.position.y = 0;
   const session = renderer.xr.getSession();
+  const kioskUiFocused = xrPointers.some(p => p.uiHover);
   for (const src of session?.inputSources || []) {
     const pad = src.gamepad;
     if (!pad || src.hand) continue;
     const offset = pad.axes.length >= 4 ? 2 : 0;
     const ax = pad.axes[offset] || 0, ay = pad.axes[offset + 1] || 0;
     if (src.handedness === 'left' && Math.hypot(ax, ay) > 0.15) {
-      camera.getWorldDirection(fwd).setY(0).normalize();
-      const speed = 2.0 * dt;
-      movePlayer((fwd.x * -ay - fwd.z * ax) * speed, (fwd.z * -ay + fwd.x * ax) * speed);
+      if (kioskUiFocused && kioskUiMain) {
+        kioskUiMain.scrollTop += ay * 720 * dt;
+        refreshKioskTexture();
+      } else {
+        camera.getWorldDirection(fwd).setY(0).normalize();
+        const speed = 2.0 * dt;
+        movePlayer((fwd.x * -ay - fwd.z * ax) * speed, (fwd.z * -ay + fwd.x * ax) * speed);
+      }
     }
     if (src.handedness === 'right') {
       if (snapReady && Math.abs(ax) > 0.7) { snapTurn(-Math.sign(ax) * Math.PI / 6); snapReady = false; }
@@ -1037,13 +1261,16 @@ function updateXR(dt) {
   }
   xrPointers.forEach((p, i) => {
     p.fallback.visible = p.model.children.length === 0;
-    if (!p.connected || !p.controller.visible) { p.tip.visible = false; setHover('xr' + i, null); return; }
+    if (!p.connected || !p.controller.visible) { p.tip.visible = false; p.uiHover = false; setHover('xr' + i, null); return; }
     xrRay(p.controller);
-    const hit = pick();
-    setHover('xr' + i, hit && hit.object.userData.action.run ? hit.object : null);
-    p.laser.scale.z = hit ? hit.distance : 4;
-    p.tip.visible = !!hit;
-    if (hit) p.tip.position.copy(hit.point);
+    const uiHit = kioskUiMesh ? raycaster.intersectObject(kioskUiMesh, false)[0] : null;
+    const worldHit = pick();
+    const nearest = uiHit && (!worldHit || uiHit.distance < worldHit.distance) ? uiHit : worldHit;
+    p.uiHover = !!uiHit && nearest === uiHit;
+    setHover('xr' + i, worldHit && worldHit.object.userData.action.run && nearest === worldHit ? worldHit.object : null);
+    p.laser.scale.z = nearest ? nearest.distance : 4;
+    p.tip.visible = !!nearest;
+    if (nearest) p.tip.position.copy(nearest.point);
   });
   const now = performance.now();
   if (placeGuide && camera.position.y > 0.3) {      // wait until head tracking has started
@@ -1096,6 +1323,12 @@ renderer.xr.addEventListener('sessionend', () => {
 $('vr-slot').appendChild(VRButton.createButton(renderer, { optionalFeatures: ['local-floor', 'hand-tracking'] }));
 $('vr-slot').addEventListener('click', () => { if (audio.on) startAudio(); });
 const vrStatus = msg => { $('status').textContent = msg; };
+try {
+  await loadKioskAssets();
+} catch (error) {
+  console.error('Kiosk integration failed:', error);
+  vrStatus('The lobby loaded, but the kiosk or touchscreen could not load. Check that the assets folder and kiosk-interface.html were deployed.');
+}
 window.addEventListener('unhandledrejection', e => {          // e.g. the headset refused the session
   if (!['NotSupportedError', 'SecurityError', 'InvalidStateError', 'NotAllowedError'].includes(e.reason?.name)) return;
   const msg = 'Could not start VR. Desktop-style exploration still works.';
@@ -1155,6 +1388,7 @@ renderer.setAnimationLoop(() => {
 window.__ready = true;
 $('start').disabled = false;
 $('start').textContent = 'Start / Explore';
+if (kioskUiMesh) $('status').textContent = 'Kiosk and live touchscreen loaded. Approach the kiosk and point at the screen to interact.';
 // Small hook for debugging from the browser console
 window.__app = { renderer, scene, camera, rig, view, door, board, light, solids, interactives, keys, update, movePlayer, pick, activate, raycaster, toggleDoors, selectNotice, toggleLights };
 </script>
